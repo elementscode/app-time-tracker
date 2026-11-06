@@ -1,5 +1,9 @@
 import "./style.css";
 import { redirect } from "@elements/app";
+import { Alert } from "@elements/ui/alert";
+import { Badge } from "@elements/ui/badge";
+import { Button } from "@elements/ui/button";
+import { Card } from "@elements/ui/card";
 import { Invoice, InvoiceLine } from "#app/shared/services/invoices";
 import { hours, invoiceNumber, money } from "#app/shared/format";
 import { payTestInvoice } from "./services";
@@ -60,10 +64,10 @@ function onPay(state: { busy: boolean; error: string }, token: string) {
           </div>
         </section>
 
-        <section class="card checkout-pay stack is-lg">
+        <Card class="checkout-pay stack is-lg">
           <div class="row checkout-pay-head">
             <h1>Pay invoice</h1>
-            <span class="pill is-warning"><span class="pill-dot"></span>Test mode</span>
+            <Badge variant="warning" dot>Test mode</Badge>
           </div>
 
           <dl class="checkout-email">
@@ -71,19 +75,17 @@ function onPay(state: { busy: boolean; error: string }, token: string) {
             <dd>{invoice.clientEmail}</dd>
           </dl>
 
-          <p e:if={state.error} class="error" role="alert">{state.error}</p>
+          <Alert e:if={state.error} variant="danger" description={state.error} />
 
           <div class="stack is-sm">
-            <button class="is-primary is-lg checkout-button" disabled={state.busy} onclick={() => onPay(state, invoice.token)}>
-              {state.busy ? "Paying…" : `Pay ${money(invoice.totalCents)}`}
-            </button>
+            <Button variant="primary" size="lg" block loading={state.busy} onclick={() => onPay(state, invoice.token)}>Pay {money(invoice.totalCents)}</Button>
             <a class="checkout-cancel" href={`/pay/${invoice.token}`}>Cancel</a>
           </div>
 
           <p class="checkout-note">
             This is the built-in test checkout: no card is charged and no card details are asked for. Paying here marks the invoice paid exactly as a Stripe payment would. Add <code>STRIPE_SECRET_KEY</code> to <code>config/env/development.env</code> to switch to real Stripe Checkout.
           </p>
-        </section>
+        </Card>
       </main>
     </div>
   </body>

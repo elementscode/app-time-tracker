@@ -109,10 +109,6 @@
   overflow-wrap: anywhere;
 }
 
-.checkout-button {
-  width: 100%;
-}
-
 .checkout-cancel {
   text-align: center;
   font-size: var(--text-sm);
@@ -123,10 +119,6 @@
   margin: 0;
   font-size: var(--text-sm);
   color: var(--ink-soft);
-}
-
-.checkout-pay .error {
-  margin: 0;
 }
 
 @media (max-width: 48rem) {

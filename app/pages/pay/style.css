@@ -25,9 +25,8 @@
   margin: 0;
 }
 
-.pay-card.is-paid {
-  border-color: color-mix(in oklab, var(--success) 40%, var(--rule));
-  background: color-mix(in oklab, var(--success) 6%, var(--bg));
+.pay-error {
+  flex-basis: 100%;
 }
 
 .pay-lock {
@@ -47,7 +46,7 @@
     padding: var(--space-5) var(--space-4) var(--space-12);
   }
 
-  .pay-card button {
+  .pay-card .button {
     width: 100%;
   }
 }
