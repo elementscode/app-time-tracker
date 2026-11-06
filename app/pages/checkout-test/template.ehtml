@@ -4,6 +4,7 @@ import { Alert } from "@elements/ui/alert";
 import { Badge } from "@elements/ui/badge";
 import { Button } from "@elements/ui/button";
 import { Card } from "@elements/ui/card";
+import { Icon } from "@elements/ui/icon";
 import { Invoice, InvoiceLine } from "#app/shared/services/invoices";
 import { hours, invoiceNumber, money } from "#app/shared/format";
 import { payTestInvoice } from "./services";
@@ -39,7 +40,7 @@ function onPay(state: { busy: boolean; error: string }, token: string) {
       <main class="checkout-main">
         <section class="stack is-lg">
           <a class="checkout-back row" href={`/pay/${invoice.token}`}>
-            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <Icon name="chevron-left" />
             {agency}
           </a>
 

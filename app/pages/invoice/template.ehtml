@@ -62,7 +62,7 @@ function onDelete(actions: Actions, invoice: Invoice) {
   }
 }
 
-async function onCopy(actions: Actions, url: string) {
+async function onCopy(url: string) {
   await navigator.clipboard.writeText(url);
   toast.success("Pay link copied.");
 }
@@ -114,7 +114,7 @@ async function onCopy(actions: Actions, url: string) {
 
                 <div e:if={current(live, id)!.status !== "draft"} class="cluster is-sm">
                   <Button href={`/pay/${current(live, id)!.token}`} size="sm" attrs={{ target: "_blank", rel: "noopener" }}>Open client view</Button>
-                  <Button variant="ghost" size="sm" onclick={() => onCopy(actions, `${location.origin}/pay/${current(live, id)!.token}`)}>Copy link</Button>
+                  <Button variant="ghost" size="sm" onclick={() => onCopy(`${location.origin}/pay/${current(live, id)!.token}`)}>Copy link</Button>
                 </div>
               </CardContent>
             </Card>
