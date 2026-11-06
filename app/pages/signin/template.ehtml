@@ -1,6 +1,11 @@
 import "./style.css";
 import { redirect } from "@elements/app";
+import { Alert } from "@elements/ui/alert";
 import { Avatar } from "@elements/ui/avatar";
+import { Badge } from "@elements/ui/badge";
+import { Button } from "@elements/ui/button";
+import { Field } from "@elements/ui/field";
+import { Input } from "@elements/ui/input";
 import { Brand } from "#app/shared/templates/brand";
 import { DemoLogin, signin } from "#app/shared/services/auth";
 import { initials } from "#app/shared/format";
@@ -66,32 +71,26 @@ function onPick(form: SigninForm, login: DemoLogin, password: string) {
           <form class="stack" onsubmit={() => onSubmit(form)}>
             <h2>Sign in</h2>
 
-            <p e:if={form.error} class="error" role="alert">{form.error}</p>
+            <Alert e:if={form.error} variant="danger" description={form.error} />
 
-            <div class="field">
-              <label for="email">Email</label>
-              <input id="email"
+            <Field label="Email">
+              <Input type="email"
                      name="email"
-                     type="email"
                      value={form.email}
-                     autocomplete="email"
-                     autocapitalize="none"
-                     spellcheck={false}
                      placeholder="you@studio.com"
-                     required>
-            </div>
+                     required
+                     attrs={{ id: "email", autocomplete: "email", autocapitalize: "none", spellcheck: "false" }} />
+            </Field>
 
-            <div class="field">
-              <label for="password">Password</label>
-              <input id="password"
+            <Field label="Password">
+              <Input type="password"
                      name="password"
-                     type="password"
                      value={form.password}
-                     autocomplete="current-password"
-                     required>
-            </div>
+                     required
+                     attrs={{ id: "password", autocomplete: "current-password" }} />
+            </Field>
 
-            <button type="submit" class="is-primary is-block" disabled={form.busy}>Sign in</button>
+            <Button type="submit" variant="primary" block loading={form.busy}>Sign in</Button>
           </form>
 
           <section e:if={logins.length > 0} class="demo-logins stack is-sm">
@@ -108,7 +107,7 @@ function onPick(form: SigninForm, login: DemoLogin, password: string) {
                   <strong>{login.name}</strong>
                   <small>{login.email}</small>
                 </span>
-                <span class={["pill", login.role === "admin" && "is-accent"]}>{login.role === "admin" ? "Admin" : "Team"}</span>
+                <Badge variant={login.role === "admin" ? "accent" : "secondary"}>{login.role === "admin" ? "Admin" : "Team"}</Badge>
               </button>
             </div>
           </section>

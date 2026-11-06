@@ -101,7 +101,7 @@
   font-size: var(--text-xs);
 }
 
-.demo-login .pill {
+.demo-login .badge {
   margin-inline-start: auto;
 }
 
