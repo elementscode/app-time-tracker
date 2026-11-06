@@ -1,5 +1,14 @@
 import "./style.css";
 import { LiveView, redirect } from "@elements/app";
+import { BarChart } from "@elements/ui/chart-bar";
+import type { ChartConfig } from "@elements/ui/chart";
+import { Button } from "@elements/ui/button";
+import { ButtonGroup } from "@elements/ui/button-group";
+import { Card } from "@elements/ui/card";
+import { Empty } from "@elements/ui/empty";
+import { Icon } from "@elements/ui/icon";
+import { NativeSelect } from "@elements/ui/native-select";
+import { Table, TableHead, TableCell } from "@elements/ui/table";
 import { AppShell } from "#app/shared/templates/app-shell";
 import { CurrentUser } from "#app/shared/services/auth";
 import { Entry } from "#app/shared/services/entries";
@@ -81,6 +90,46 @@ export function weekGrid(entries: Iterable<Entry>, start: string, now: number): 
   return grid;
 }
 
+/** One bar per day, stacked by project, in hours. */
+function chartRows(grid: WeekGrid, days: string[]): Record<string, string | number>[] {
+  return days.map((day, i) => {
+    let row: Record<string, string | number> = {
+      day: parseDate(day).toLocaleDateString("en-US", { weekday: "short" }),
+      total: grid.dayTotals[i],
+    };
+
+    grid.rows.forEach((project, n) => row[`p${n}`] = Math.round(project.days[i] / 360) / 10);
+
+    return row;
+  });
+}
+
+function chartConfig(grid: WeekGrid): ChartConfig {
+  let config: ChartConfig = {};
+
+  grid.rows.forEach((project, n) => config[`p${n}`] = { label: project.name, color: project.color });
+
+  return config;
+}
+
+/** The day's total above its stack, on the topmost series. */
+function chartLabels(grid: WeekGrid) {
+  if (grid.rows.length === 0) {
+    return false;
+  }
+
+  return {
+    key: "total",
+    series: `p${grid.rows.length - 1}`,
+    position: "top" as const,
+    formatter: (value: unknown) => Number(value) ? hours(Number(value)) : "",
+  };
+}
+
+function chartMax(grid: WeekGrid): number {
+  return Math.max(8, ...grid.dayTotals.map((s) => s / 3600));
+}
+
 function cell(s: number): string {
   return s === 0 ? "–" : hours(s);
 }
@@ -123,72 +172,78 @@ function onTick(tick: { now: number }) {
           </div>
 
           <div class="week-controls cluster">
-            <select e:if={me.role === "admin"} value={pick.userId} aria-label="Person" onchange={(e) => onPerson(start, (e.target as HTMLSelectElement).value)}>
-              <option e:for={p of people} value={p.id}>{p.name}</option>
-            </select>
+            <NativeSelect e:if={me.role === "admin"}
+                          value={pick.userId}
+                          options={people.map((p) => ({ value: p.id, label: p.name }))}
+                          attrs={{ "aria-label": "Person" }}
+                          onchange={(e) => onPerson(start, (e.target as HTMLSelectElement).value)} />
 
-            <div class="button-group">
-              <a class="button" href={weekUrl(addDays(start, -7), person, me)} aria-label="Previous week">←</a>
-              <a class="button" href={weekUrl(addDays(today, 0), person, me)}>This week</a>
-              <a class="button" href={weekUrl(addDays(start, 7), person, me)} aria-label="Next week">→</a>
-            </div>
+            <ButtonGroup label="Week">
+              <Button href={weekUrl(addDays(start, -7), person, me)} icon label="Previous week"><Icon name="arrow-left" /></Button>
+              <Button href={weekUrl(addDays(today, 0), person, me)}>This week</Button>
+              <Button href={weekUrl(addDays(start, 7), person, me)} icon label="Next week"><Icon name="arrow-right" /></Button>
+            </ButtonGroup>
           </div>
         </div>
 
-        <section class="card">
-          <div class="week-bars" aria-hidden="true">
-            <div e:for={i of [0, 1, 2, 3, 4, 5, 6].map((n) => ({ id: String(n), n }))} class="week-bar">
-              <span class="num">{weekGrid(entries, start, tick.now).dayTotals[i.n] ? hours(weekGrid(entries, start, tick.now).dayTotals[i.n]) : ""}</span>
-              <div class="week-bar-fill" style={{ height: `${weekGrid(entries, start, tick.now).dayTotals[i.n] / Math.max(28800, ...weekGrid(entries, start, tick.now).dayTotals) * 100}%` }}>
-                <span e:for={row of weekGrid(entries, start, tick.now).rows}
-                      style={{ background: row.color, height: `${row.days[i.n] / Math.max(1, weekGrid(entries, start, tick.now).dayTotals[i.n]) * 100}%` }}></span>
-              </div>
-            </div>
-          </div>
-          <div class="week-bar-labels" aria-hidden="true">
-            <span e:for={d of days.map((day) => ({ id: day, day }))}>{parseDate(d.day).toLocaleDateString("en-US", { weekday: "short" })}</span>
-          </div>
-        </section>
+        <Card class="week-chart-card">
+          <BarChart data={chartRows(weekGrid(entries, start, tick.now), days)}
+                    config={chartConfig(weekGrid(entries, start, tick.now))}
+                    x="day"
+                    stack="normal"
+                    grid={false}
+                    valueAxis={{ hide: true, domain: [0, chartMax(weekGrid(entries, start, tick.now))] }}
+                    categoryAxis={{ tickLine: false, axisLine: false }}
+                    labels={chartLabels(weekGrid(entries, start, tick.now))}
+                    tooltip={{ unit: " h", footer: (row) => `${hours(Number(row.total))} h total` }}
+                    label="Hours per day"
+                    class="week-chart" />
+        </Card>
 
-        <section class="card">
-          <div class="week-table-wrap">
-            <table class="week-table">
+        <Card>
+          <Table label="Hours per project per day" class="week-table">
+            <table>
               <thead>
                 <tr>
-                  <th>Project</th>
-                  <th e:for={d of days.map((day) => ({ id: day, day }))} class={[d.day === today && "is-today"]}>
+                  <TableHead>Project</TableHead>
+                  <TableHead e:for={d of days.map((day) => ({ id: day, day }))} align="end" class={d.day === today ? "is-today" : ""}>
                     {parseDate(d.day).toLocaleDateString("en-US", { weekday: "short" })}
                     <small>{shortDate(d.day)}</small>
-                  </th>
-                  <th>Total</th>
+                  </TableHead>
+                  <TableHead align="end">Total</TableHead>
                 </tr>
               </thead>
               <tbody>
                 <tr e:for={row of weekGrid(entries, start, tick.now).rows}>
-                  <td>
+                  <TableCell>
                     <span class="week-project row">
                       <span class="swatch" style={{ background: row.color }}></span>
                       <span>{row.name} <small>{row.clientName}</small></span>
                     </span>
-                  </td>
-                  <td e:for={i of [0, 1, 2, 3, 4, 5, 6].map((n) => ({ id: String(n), n }))}
-                      class={[row.days[i.n] === 0 && "is-empty", row.running[i.n] && "is-running", days[i.n] === today && "is-today"]}>{cell(row.days[i.n])}</td>
-                  <td class="week-total">{hours(row.total)}</td>
+                  </TableCell>
+                  <TableCell e:for={i of [0, 1, 2, 3, 4, 5, 6].map((n) => ({ id: String(n), n }))}
+                             align="end"
+                             class={[row.days[i.n] === 0 && "is-empty", row.running[i.n] && "is-running", days[i.n] === today && "is-today"].filter(Boolean).join(" ")}>{cell(row.days[i.n])}</TableCell>
+                  <TableCell align="end" class="week-total">{hours(row.total)}</TableCell>
                 </tr>
                 <tr e:if={weekGrid(entries, start, tick.now).rows.length === 0}>
-                  <td colspan="9" class="is-empty">No time this week.</td>
+                  <TableCell colspan={9}>
+                    <Empty title="No time this week.">
+                      <Icon slot="icon" name="calendar" />
+                    </Empty>
+                  </TableCell>
                 </tr>
               </tbody>
               <tfoot>
                 <tr>
-                  <td>Total <small class="hint">· {hours(weekGrid(entries, start, tick.now).billable)} billable</small></td>
-                  <td e:for={i of [0, 1, 2, 3, 4, 5, 6].map((n) => ({ id: String(n), n }))} class={[days[i.n] === today && "is-today"]}>{cell(weekGrid(entries, start, tick.now).dayTotals[i.n])}</td>
-                  <td>{hours(weekGrid(entries, start, tick.now).total)}</td>
+                  <TableCell>Total <small class="hint">· {hours(weekGrid(entries, start, tick.now).billable)} billable</small></TableCell>
+                  <TableCell e:for={i of [0, 1, 2, 3, 4, 5, 6].map((n) => ({ id: String(n), n }))} align="end" class={days[i.n] === today ? "is-today" : ""}>{cell(weekGrid(entries, start, tick.now).dayTotals[i.n])}</TableCell>
+                  <TableCell align="end">{hours(weekGrid(entries, start, tick.now).total)}</TableCell>
                 </tr>
               </tfoot>
             </table>
-          </div>
-        </section>
+          </Table>
+        </Card>
       </div>
     </AppShell>
   </body>
