@@ -201,7 +201,11 @@ function onTick(tick: { now: number }) {
         </Card>
 
         <Card>
-          <Table label="Hours per project per day" class="week-table">
+          <Empty e:if={weekGrid(entries, start, tick.now).rows.length === 0} title="No time this week.">
+            <Icon slot="icon" name="calendar" />
+          </Empty>
+
+          <Table e:else label="Hours per project per day" class="week-table">
             <table>
               <thead>
                 <tr>
@@ -225,13 +229,6 @@ function onTick(tick: { now: number }) {
                              align="end"
                              class={[row.days[i.n] === 0 && "is-empty", row.running[i.n] && "is-running", days[i.n] === today && "is-today"].filter(Boolean).join(" ")}>{cell(row.days[i.n])}</TableCell>
                   <TableCell align="end" class="week-total">{hours(row.total)}</TableCell>
-                </tr>
-                <tr e:if={weekGrid(entries, start, tick.now).rows.length === 0}>
-                  <TableCell colspan={9}>
-                    <Empty title="No time this week.">
-                      <Icon slot="icon" name="calendar" />
-                    </Empty>
-                  </TableCell>
                 </tr>
               </tbody>
               <tfoot>
