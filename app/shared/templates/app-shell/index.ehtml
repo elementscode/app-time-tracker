@@ -2,6 +2,10 @@ import "./style.css";
 import { redirect } from "@elements/app";
 import { Brand } from "#app/shared/templates/brand";
 import { CurrentUser, signout } from "#app/shared/services/auth";
+import { Avatar } from "@elements/ui/avatar";
+import { Badge } from "@elements/ui/badge";
+import { Button } from "@elements/ui/button";
+import { Toaster } from "@elements/ui/toast";
 import { initials } from "#app/shared/format";
 
 interface NavItem {
@@ -38,10 +42,10 @@ function onSignout() {
         </nav>
 
         <div class="app-user row">
-          <span class="avatar is-sm">{initials(me.name)}</span>
+          <Avatar fallback={initials(me.name)} size="sm" />
           <span class="app-user-name">{me.name}</span>
-          <span e:if={me.role === "admin"} class="pill is-accent">Admin</span>
-          <button class="is-ghost is-sm" onclick={() => onSignout()}>Sign out</button>
+          <Badge e:if={me.role === "admin"} variant="accent">Admin</Badge>
+          <Button variant="ghost" size="sm" onclick={() => onSignout()}>Sign out</Button>
         </div>
       </div>
     </header>
@@ -49,5 +53,7 @@ function onSignout() {
     <main class="app-content">
       <slot/>
     </main>
+
+    <Toaster richColors />
   </div>
 </AppShell>

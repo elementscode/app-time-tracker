@@ -1,5 +1,6 @@
 import "./style.css";
 import { redirect } from "@elements/app";
+import { Avatar } from "@elements/ui/avatar";
 import { Brand } from "#app/shared/templates/brand";
 import { DemoLogin, signin } from "#app/shared/services/auth";
 import { initials } from "#app/shared/format";
@@ -102,7 +103,7 @@ function onPick(form: SigninForm, login: DemoLogin, password: string) {
                       class="demo-login is-ghost"
                       disabled={form.busy}
                       onclick={() => onPick(form, login, demoPassword)}>
-                <span class="avatar">{initials(login.name)}</span>
+                <Avatar fallback={initials(login.name)} />
                 <span class="demo-who">
                   <strong>{login.name}</strong>
                   <small>{login.email}</small>

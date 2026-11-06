@@ -1,5 +1,6 @@
 import "./style.css";
 import { LiveView } from "@elements/app";
+import { Avatar } from "@elements/ui/avatar";
 import { AppShell } from "#app/shared/templates/app-shell";
 import { CurrentUser } from "#app/shared/services/auth";
 import { Entry, ProjectOption } from "#app/shared/services/entries";
@@ -388,7 +389,7 @@ function onTick(tick: { now: number }) {
 
       <ul class="team-list">
         <li e:for={entry of team.filter((e) => e.startedAt != null)} class="team-row">
-          <span class="avatar is-sm" title={entry.userName}>{initials(entry.userName)}</span>
+          <Avatar fallback={initials(entry.userName)} size="sm" attrs={{ title: entry.userName }} />
           <div class="entry-what truncate">
             <strong>{entry.userId === me.id ? "You" : entry.userName}</strong>
             <div class="entry-note truncate">

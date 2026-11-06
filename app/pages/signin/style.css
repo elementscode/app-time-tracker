@@ -84,10 +84,6 @@
   text-align: start;
 }
 
-.demo-login .avatar {
-  flex: none;
-}
-
 .demo-who {
   display: flex;
   flex-direction: column;
