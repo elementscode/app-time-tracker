@@ -130,7 +130,7 @@ function clientChoices(clients: ClientUnbilled[]) {
         </div>
 
         <div class="invoices-grid">
-          <Card class="invoice-list">
+          <Card>
             <Tabs value={view.filter}>
               <TabsList label="Invoice status">
                 <TabsTrigger e:for={f of FILTERS} value={f.id}>{f.label}</TabsTrigger>

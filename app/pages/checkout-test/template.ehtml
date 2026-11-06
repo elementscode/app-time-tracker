@@ -37,7 +37,7 @@ function onPay(state: { busy: boolean; error: string }, token: string) {
   <body>
     <div class="checkout-shell">
       <main class="checkout-main">
-        <section class="checkout-summary stack is-lg">
+        <section class="stack is-lg">
           <a class="checkout-back row" href={`/pay/${invoice.token}`}>
             <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
             {agency}

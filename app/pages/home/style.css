@@ -59,7 +59,7 @@
 
 .timer-project small {
   color: var(--ink-soft);
-  font-weight: var(--weight-regular, 400);
+  font-weight: var(--weight-regular);
 }
 
 .timer-running .input {
@@ -134,7 +134,7 @@
   gap: var(--space-3);
   align-items: center;
   padding: var(--space-3) 0;
-  border-bottom: 1px solid var(--rule-soft, var(--rule));
+  border-bottom: 1px solid var(--rule-soft);
 }
 
 .entry-what {
@@ -279,5 +279,4 @@
     grid-row: 2;
     min-width: 0;
   }
-
 }

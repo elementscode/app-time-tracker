@@ -89,7 +89,7 @@ async function onCopy(actions: Actions, url: string) {
           <InvoiceDoc {agency} invoice={current(live, id)!} {lines} />
 
           <aside class="stack">
-            <Card class="invoice-actions">
+            <Card>
               <CardContent class="stack">
                 <Alert e:if={actions.error} variant="danger" description={actions.error} />
 

@@ -44,7 +44,6 @@ async function onPay(state: { busy: boolean; error: string }, token: string) {
           <Alert e:if={live.at(0)!.status === "paid"}
                  variant="success"
                  role="status"
-                 class="pay-paid"
                  title="Paid. Thank you!"
                  description={testMode ? "Paid through the test checkout. No card was charged." : `A receipt from Stripe is on its way to ${live.at(0)!.clientEmail}.`}>
             <Icon name="check-circle" />

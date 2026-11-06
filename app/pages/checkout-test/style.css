@@ -127,9 +127,7 @@
     gap: var(--space-8);
     padding: var(--space-6) var(--space-4) var(--space-12);
   }
-}
 
-@media (max-width: 48rem) {
   .checkout-back,
   .checkout-cancel {
     min-height: 2.5rem;

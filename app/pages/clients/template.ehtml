@@ -111,16 +111,9 @@ function onArchive(state: State, project: ClientProject) {
   state: State,
   private draft: NewProject = { clientId: client.id, name: "", rate: "", color: COLORS[0] },
 )>
-  <Card title={client.name} description={`${client.contactName ? `${client.contactName} · ` : ""}${client.email}`} level={2} class="client-card">
+  <Card title={client.name} description={`${client.contactName ? `${client.contactName} · ` : ""}${client.email}`} level={2}>
     <Table class="project-table">
       <table>
-        <colgroup>
-          <col>
-          <col class="col-hours">
-          <col class="col-money">
-          <col class="col-rate">
-          <col class="col-actions">
-        </colgroup>
         <thead>
           <tr>
             <TableHead>Project</TableHead>
