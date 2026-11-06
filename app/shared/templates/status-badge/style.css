@@ -1,0 +1,17 @@
+.status-badge {
+  text-transform: capitalize;
+}
+
+.status-flash {
+  animation: status-flash 1.6s ease-out;
+}
+
+@keyframes status-flash {
+  from {
+    box-shadow: 0 0 0 6px color-mix(in oklab, var(--success) 35%, transparent);
+  }
+
+  to {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}

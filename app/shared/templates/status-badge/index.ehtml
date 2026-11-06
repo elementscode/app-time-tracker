@@ -1,0 +1,21 @@
+import "./style.css";
+import { Badge, type BadgeVariant } from "@elements/ui/badge";
+import type { InvoiceStatus } from "#app/shared/services/invoices";
+
+function variant(status: InvoiceStatus): BadgeVariant {
+  switch (status) {
+    case "paid":
+      return "success";
+
+    case "sent":
+      return "info";
+
+    default:
+      return "secondary";
+  }
+}
+
+/** An invoice's status as a badge. flash pulses it the moment a payment lands. */
+<StatusBadge (status: InvoiceStatus, flash: boolean = false)>
+  <Badge variant={variant(status)} dot={status !== "draft"} class={flash && status === "paid" ? "status-badge status-flash" : "status-badge"}>{status}</Badge>
+</StatusBadge>

@@ -7,17 +7,6 @@
   align-items: start;
 }
 
-.invoice-actions .card-body {
-  padding: var(--space-5);
-}
-
-.pay-link {
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  word-break: break-all;
-  color: var(--ink-soft);
-}
-
 .invoice-timeline {
   margin: 0;
   padding: 0;

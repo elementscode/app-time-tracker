@@ -1,5 +1,10 @@
 import "./style.css";
 import { LiveView, redirect } from "@elements/app";
+import { Alert } from "@elements/ui/alert";
+import { AlertDialog, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@elements/ui/alert-dialog";
+import { Button } from "@elements/ui/button";
+import { Card, CardContent } from "@elements/ui/card";
+import { toast } from "@elements/ui/toast";
 import { AppShell } from "#app/shared/templates/app-shell";
 import { InvoiceDoc } from "#app/shared/templates/invoice-doc";
 import { CurrentUser } from "#app/shared/services/auth";
@@ -10,7 +15,6 @@ import favicon from "#app/shared/assets/favicons/favicon.svg";
 interface Actions {
   busy: boolean;
   error: string;
-  notice: string;
 }
 
 function current(live: LiveView<Invoice>, id: string): Invoice | undefined {
@@ -26,7 +30,7 @@ function onSend(actions: Actions, invoice: Invoice) {
 
   try {
     sendInvoice(invoice.id);
-    actions.notice = `Sent to ${invoice.clientEmail}.`;
+    toast.success(`Sent to ${invoice.clientEmail}.`);
     actions.error = "";
   } catch (err: any) {
     actions.error = err.message;
@@ -40,7 +44,7 @@ function onResend(actions: Actions, invoice: Invoice) {
 
   try {
     resendInvoice(invoice.id);
-    actions.notice = `Sent again to ${invoice.clientEmail}.`;
+    toast.success(`Sent again to ${invoice.clientEmail}.`);
     actions.error = "";
   } catch (err: any) {
     actions.error = err.message;
@@ -50,10 +54,6 @@ function onResend(actions: Actions, invoice: Invoice) {
 }
 
 function onDelete(actions: Actions, invoice: Invoice) {
-  if (!confirm(`Delete draft ${invoiceNumber(invoice.number)}? Its time goes back to unbilled.`)) {
-    return;
-  }
-
   try {
     deleteDraft(invoice.id);
     redirect("/invoices");
@@ -64,7 +64,7 @@ function onDelete(actions: Actions, invoice: Invoice) {
 
 async function onCopy(actions: Actions, url: string) {
   await navigator.clipboard.writeText(url);
-  actions.notice = "Pay link copied.";
+  toast.success("Pay link copied.");
 }
 
 <html lang="en" class="page-invoice" (
@@ -73,7 +73,7 @@ async function onCopy(actions: Actions, url: string) {
   id: string,
   live: LiveView<Invoice>,
   lines: InvoiceLine[],
-  private actions: Actions = { busy: false, error: "", notice: "" },
+  private actions: Actions = { busy: false, error: "" },
 )>
   <head>
     <title>Invoice · timesheaf</title>
@@ -89,47 +89,49 @@ async function onCopy(actions: Actions, url: string) {
           <InvoiceDoc {agency} invoice={current(live, id)!} {lines} />
 
           <aside class="stack">
-            <section class="card invoice-actions">
-              <div class="card-body stack">
-                <p e:if={actions.error} class="error" role="alert">{actions.error}</p>
-                <p e:if={actions.notice} class="callout is-success" role="status">{actions.notice}</p>
+            <Card class="invoice-actions">
+              <CardContent class="stack">
+                <Alert e:if={actions.error} variant="danger" description={actions.error} />
 
                 <div e:if={current(live, id)!.status === "draft"} class="stack is-sm">
                   <p class="hint">Sending emails {current(live, id)!.clientEmail} a link to view and pay by card.</p>
-                  <button class="is-primary is-block" disabled={actions.busy} onclick={() => onSend(actions, current(live, id)!)}>Send invoice</button>
-                  <button class="is-ghost is-block" disabled={actions.busy} onclick={() => onDelete(actions, current(live, id)!)}>Delete draft</button>
+                  <Button variant="primary" block loading={actions.busy} onclick={() => onSend(actions, current(live, id)!)}>Send invoice</Button>
+                  <AlertDialog title={`Delete draft ${invoiceNumber(current(live, id)!.number)}?`} description="Its time goes back to unbilled." size="sm">
+                    <Button slot="trigger" variant="ghost" block disabled={actions.busy}>Delete draft</Button>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogAction variant="danger" onclick={() => onDelete(actions, current(live, id)!)}>Delete</AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialog>
                 </div>
 
                 <div e:elseif={current(live, id)!.status === "sent"} class="stack is-sm">
                   <p class="hint">Waiting for {current(live, id)!.clientName} to pay. This page updates the moment they do.</p>
-                  <button class="is-block" disabled={actions.busy} onclick={() => onResend(actions, current(live, id)!)}>Resend email</button>
+                  <Button block loading={actions.busy} onclick={() => onResend(actions, current(live, id)!)}>Resend email</Button>
                 </div>
 
-                <div e:else class="callout is-success">Paid in full by card.</div>
+                <Alert e:else variant="success" role="none" description="Paid in full by card." />
 
-                <div e:if={current(live, id)!.status !== "draft"} class="stack is-xs">
-                  <div class="cluster is-sm">
-                    <a class="button is-sm" href={`/pay/${current(live, id)!.token}`} target="_blank" rel="noopener">Open client view</a>
-                    <button class="is-sm is-ghost" onclick={() => onCopy(actions, `${location.origin}/pay/${current(live, id)!.token}`)}>Copy link</button>
-                  </div>
+                <div e:if={current(live, id)!.status !== "draft"} class="cluster is-sm">
+                  <Button href={`/pay/${current(live, id)!.token}`} size="sm" attrs={{ target: "_blank", rel: "noopener" }}>Open client view</Button>
+                  <Button variant="ghost" size="sm" onclick={() => onCopy(actions, `${location.origin}/pay/${current(live, id)!.token}`)}>Copy link</Button>
                 </div>
-              </div>
-            </section>
+              </CardContent>
+            </Card>
 
-            <section class="card">
-              <div class="card-head"><h2>History</h2></div>
-              <div class="card-body">
+            <Card title="History" level={2}>
+              <CardContent>
                 <ul class="invoice-timeline">
                   <li><span>Drafted</span><span>{when(current(live, id)!.createdAt)}</span></li>
                   <li e:if={current(live, id)!.sentAt}><span>Sent</span><span>{when(current(live, id)!.sentAt)}</span></li>
                   <li e:if={current(live, id)!.paidAt}><span>Paid</span><span>{when(current(live, id)!.paidAt)}</span></li>
                 </ul>
-              </div>
-            </section>
+              </CardContent>
+            </Card>
           </aside>
         </div>
 
-        <p e:else class="callout">This invoice was deleted.</p>
+        <Alert e:else role="none" description="This invoice was deleted." />
       </div>
     </AppShell>
   </body>

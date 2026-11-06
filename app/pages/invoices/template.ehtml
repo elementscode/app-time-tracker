@@ -1,9 +1,18 @@
 import "./style.css";
 import { LiveView, redirect } from "@elements/app";
+import { Alert } from "@elements/ui/alert";
+import { Button } from "@elements/ui/button";
+import { Card, CardContent } from "@elements/ui/card";
+import { DateRangePicker } from "@elements/ui/date-range-picker";
+import { Field } from "@elements/ui/field";
+import { NativeSelect } from "@elements/ui/native-select";
+import { Table, TableHead, TableCell } from "@elements/ui/table";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@elements/ui/tabs";
 import { AppShell } from "#app/shared/templates/app-shell";
 import { CurrentUser } from "#app/shared/services/auth";
 import { Invoice, InvoiceLine, InvoiceStatus, createInvoice, previewInvoice } from "#app/shared/services/invoices";
-import { dateRange, hours, invoiceNumber, money, shortDate } from "#app/shared/format";
+import { StatusBadge } from "#app/shared/templates/status-badge";
+import { dateRange, hours, invoiceNumber, money } from "#app/shared/format";
 import favicon from "#app/shared/assets/favicons/favicon.svg";
 
 export interface ClientUnbilled {
@@ -31,19 +40,6 @@ const FILTERS: { id: Filter; label: string }[] = [
   { id: "sent", label: "Sent" },
   { id: "paid", label: "Paid" },
 ];
-
-export function statusClass(status: InvoiceStatus): string {
-  switch (status) {
-    case "paid":
-      return "is-success";
-
-    case "sent":
-      return "is-info";
-
-    default:
-      return "";
-  }
-}
 
 function listed(invoices: LiveView<Invoice>, filter: Filter): Invoice[] {
   return invoices
@@ -90,8 +86,8 @@ function onChange(draft: Draft) {
   draft.error = "";
 }
 
-function onFilter(view: { filter: Filter }, filter: Filter) {
-  view.filter = filter;
+function clientChoices(clients: ClientUnbilled[]) {
+  return clients.map((c) => ({ value: c.id, label: c.unbilledCents > 0 ? `${c.name} · ${money(c.unbilledCents)} unbilled` : c.name }));
 }
 
 <html lang="en" class="page-invoices" (
@@ -99,7 +95,7 @@ function onFilter(view: { filter: Filter }, filter: Filter) {
   clients: ClientUnbilled[],
   invoices: LiveView<Invoice>,
   defaults: { clientId: string; from: string; to: string },
-  private view: { filter: Filter } = { filter: "all" as Filter },
+  private view: { filter: string } = { filter: "all" },
   private draft: Draft = { ...defaults, lines: null, error: "", busy: false },
 )>
   <head>
@@ -134,104 +130,91 @@ function onFilter(view: { filter: Filter }, filter: Filter) {
         </div>
 
         <div class="invoices-grid">
-          <section class="card invoice-list">
-            <div class="tabs">
-              <div class="tab-list" role="tablist">
-                <button e:for={f of FILTERS}
-                        role="tab"
-                        aria-selected={view.filter === f.id}
-                        class={["tab", view.filter === f.id && "is-active"]}
-                        onclick={() => onFilter(view, f.id)}>{f.label}</button>
-              </div>
-            </div>
-            <div class="card-body">
-              <table class="invoice-table">
-                <thead>
-                  <tr>
-                    <th>Invoice</th>
-                    <th class="is-period">Period</th>
-                    <th class="is-amount">Amount</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr e:for={invoice of listed(invoices, view.filter)}>
-                    <td>
-                      <a href={`/invoices/${invoice.id}`}>{invoiceNumber(invoice.number)}</a>
-                      <small>{invoice.clientName}</small>
-                    </td>
-                    <td class="is-period">{dateRange(invoice.periodStart, invoice.periodEnd)}</td>
-                    <td class="is-amount">{money(invoice.totalCents)}</td>
-                    <td>
-                      <span class={["pill status-pill", statusClass(invoice.status)]}>
-                        <span e:if={invoice.status !== "draft"} class="pill-dot"></span>
-                        {invoice.status}
-                      </span>
-                    </td>
-                  </tr>
-                  <tr e:if={listed(invoices, view.filter).length === 0}>
-                    <td colspan="4" class="hint">No invoices here.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </section>
+          <Card class="invoice-list">
+            <Tabs value={view.filter}>
+              <TabsList label="Invoice status">
+                <TabsTrigger e:for={f of FILTERS} value={f.id}>{f.label}</TabsTrigger>
+              </TabsList>
+              <TabsContent e:for={f of FILTERS} value={f.id}>
+                <InvoiceTable rows={listed(invoices, f.id)} />
+              </TabsContent>
+            </Tabs>
+          </Card>
 
-          <section class="card">
-            <div class="card-head"><h2>New invoice</h2></div>
-            <form class="card-body stack" onsubmit={() => onPreview(draft)}>
-              <div class="field">
-                <label for="inv-client">Client</label>
-                <select id="inv-client" value={draft.clientId} onchange={() => onChange(draft)}>
-                  <option e:for={c of clients} value={c.id}>{c.name}{c.unbilledCents > 0 ? ` · ${money(c.unbilledCents)} unbilled` : ""}</option>
-                </select>
-              </div>
+          <Card title="New invoice" level={2}>
+            <CardContent>
+              <form class="stack" onsubmit={() => onPreview(draft)}>
+                <Field label="Client">
+                  <NativeSelect value={draft.clientId} options={clientChoices(clients)} block onchange={() => onChange(draft)} />
+                </Field>
 
-              <div class="range-pair">
-                <div class="field">
-                  <label for="inv-from">From</label>
-                  <input id="inv-from" type="date" value={draft.from} onchange={() => onChange(draft)} required>
+                <Field label="Period" description="Gathers the client's unbilled, billable time in the range into line items, one per project.">
+                  <DateRangePicker from={draft.from} to={draft.to} required block onRangeChange={() => onChange(draft)} />
+                </Field>
+
+                <Alert e:if={draft.error} variant="danger" description={draft.error} />
+
+                <Button e:if={draft.lines === null} type="submit" loading={draft.busy}>Preview line items</Button>
+
+                <div e:else class="stack">
+                  <Alert e:if={draft.lines!.length === 0} role="none" description="No unbilled time for this client in that range." />
+
+                  <Table e:else class="preview-lines">
+                    <table>
+                      <tbody>
+                        <tr e:for={line of draft.lines!}>
+                          <TableCell>{line.description}<br><small class="hint">{hours(line.seconds)} h × {money(line.rateCents)}</small></TableCell>
+                          <TableCell align="end">{money(line.amountCents)}</TableCell>
+                        </tr>
+                      </tbody>
+                      <tfoot>
+                        <tr>
+                          <TableCell>Total</TableCell>
+                          <TableCell align="end">{money(draft.lines!.reduce((sum, l) => sum + l.amountCents, 0))}</TableCell>
+                        </tr>
+                      </tfoot>
+                    </table>
+                  </Table>
+
+                  <Button e:if={draft.lines!.length > 0}
+                          variant="primary"
+                          loading={draft.busy}
+                          onclick={() => onCreate(draft)}>Create draft invoice</Button>
                 </div>
-                <div class="field">
-                  <label for="inv-to">To</label>
-                  <input id="inv-to" type="date" value={draft.to} onchange={() => onChange(draft)} required>
-                </div>
-              </div>
-
-              <p class="hint">Gathers the client's unbilled, billable time in the range into line items, one per project.</p>
-
-              <p e:if={draft.error} class="error" role="alert">{draft.error}</p>
-
-              <button e:if={draft.lines === null} type="submit" disabled={draft.busy}>Preview line items</button>
-
-              <div e:else class="stack">
-                <p e:if={draft.lines!.length === 0} class="callout">No unbilled time for this client in that range.</p>
-
-                <table e:else class="preview-lines">
-                  <tbody>
-                    <tr e:for={line of draft.lines!}>
-                      <td>{line.description}<br><small class="hint">{hours(line.seconds)} h × {money(line.rateCents)}</small></td>
-                      <td>{money(line.amountCents)}</td>
-                    </tr>
-                  </tbody>
-                  <tfoot>
-                    <tr>
-                      <td>Total</td>
-                      <td>{money(draft.lines!.reduce((sum, l) => sum + l.amountCents, 0))}</td>
-                    </tr>
-                  </tfoot>
-                </table>
-
-                <button e:if={draft.lines!.length > 0}
-                        type="button"
-                        class="is-primary"
-                        disabled={draft.busy}
-                        onclick={() => onCreate(draft)}>Create draft invoice</button>
-              </div>
-            </form>
-          </section>
+              </form>
+            </CardContent>
+          </Card>
         </div>
       </div>
     </AppShell>
   </body>
 </html>
+
+<InvoiceTable (rows: Invoice[])>
+  <Table class="invoice-table">
+    <table>
+      <thead>
+        <tr>
+          <TableHead>Invoice</TableHead>
+          <TableHead class="is-period">Period</TableHead>
+          <TableHead align="end">Amount</TableHead>
+          <TableHead align="end">Status</TableHead>
+        </tr>
+      </thead>
+      <tbody>
+        <tr e:for={invoice of rows}>
+          <TableCell>
+            <a href={`/invoices/${invoice.id}`}>{invoiceNumber(invoice.number)}</a>
+            <small>{invoice.clientName}</small>
+          </TableCell>
+          <TableCell class="is-period">{dateRange(invoice.periodStart, invoice.periodEnd)}</TableCell>
+          <TableCell align="end">{money(invoice.totalCents)}</TableCell>
+          <TableCell align="end"><StatusBadge status={invoice.status} /></TableCell>
+        </tr>
+        <tr e:if={rows.length === 0}>
+          <TableCell colspan={4} class="hint">No invoices here.</TableCell>
+        </tr>
+      </tbody>
+    </table>
+  </Table>
+</InvoiceTable>

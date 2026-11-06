@@ -40,32 +40,6 @@
   color: var(--ink-soft);
 }
 
-.invoice-table {
-  width: 100%;
-  margin: 0;
-  font-variant-numeric: tabular-nums;
-}
-
-.invoice-table th:first-child,
-.invoice-table td:first-child {
-  padding-inline-start: var(--space-5);
-}
-
-.invoice-table th:last-child,
-.invoice-table td:last-child {
-  padding-inline-end: var(--space-5);
-  text-align: end;
-}
-
-.invoice-table .is-amount {
-  text-align: end;
-  white-space: nowrap;
-}
-
-.invoice-table td {
-  vertical-align: middle;
-}
-
 .invoice-table a {
   font-weight: var(--weight-medium);
   text-decoration: none;
@@ -76,39 +50,12 @@
   color: var(--ink-soft);
 }
 
-.invoice-list .card-body {
-  padding: 0;
-  overflow-x: auto;
-}
-
-.invoice-list .tab-list {
-  padding-inline: var(--space-4);
-}
-
 .preview-lines {
-  width: 100%;
-  margin: 0;
   font-size: var(--text-sm);
-  font-variant-numeric: tabular-nums;
-}
-
-.preview-lines td:last-child,
-.preview-lines th:last-child {
-  text-align: end;
 }
 
 .preview-lines tfoot td {
   font-weight: var(--weight-semibold);
-}
-
-.range-pair {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-3);
-}
-
-.range-pair .field {
-  margin: 0;
 }
 
 @media (max-width: 64rem) {
