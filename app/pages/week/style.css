@@ -18,15 +18,10 @@
   min-width: 44rem;
 }
 
-.week-table th:not(:first-child),
-.week-table td:not(:first-child) {
-  white-space: nowrap;
-}
-
 .week-table thead th small {
   display: block;
   color: var(--ink-dim);
-  font-weight: var(--weight-regular, 400);
+  font-weight: var(--weight-regular);
 }
 
 .week-table th.is-today {

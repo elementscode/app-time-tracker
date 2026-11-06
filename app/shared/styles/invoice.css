@@ -11,7 +11,6 @@
   flex-wrap: wrap;
 }
 
-.invoice-doc-head h1,
 .invoice-doc-head h2 {
   margin: 0;
 }
@@ -32,10 +31,6 @@
 
 .invoice-parties dd {
   margin: var(--space-1) 0 0;
-}
-
-.invoice-lines td:not(:first-child) {
-  white-space: nowrap;
 }
 
 .invoice-lines tfoot td {

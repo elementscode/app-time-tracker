@@ -54,7 +54,7 @@ import { dateRange, hours, invoiceNumber, longDate, money } from "#app/shared/fo
         </thead>
         <tbody>
           <tr e:for={line of lines}>
-            <TableCell>{line.description}</TableCell>
+            <TableCell wrap>{line.description}</TableCell>
             <TableCell align="end">{hours(line.seconds)}</TableCell>
             <TableCell align="end" class="is-rate">{money(line.rateCents)}</TableCell>
             <TableCell align="end">{money(line.amountCents)}</TableCell>

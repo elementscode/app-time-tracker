@@ -219,7 +219,7 @@ function onTick(tick: { now: number }) {
               </thead>
               <tbody>
                 <tr e:for={row of weekGrid(entries, start, tick.now).rows}>
-                  <TableCell>
+                  <TableCell wrap>
                     <span class="week-project row">
                       <span class="swatch" style={{ background: row.color }}></span>
                       <span>{row.name} <small>{row.clientName}</small></span>
