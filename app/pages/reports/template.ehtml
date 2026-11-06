@@ -117,7 +117,7 @@ function share(row: ReportRow, total: ReportRow): number {
         </thead>
         <tbody>
           <tr e:for={row of rows}>
-            <TableCell>
+            <TableCell wrap>
               <span class="report-name row">
                 <span e:if={row.color} class="swatch" style={{ background: row.color }}></span>
                 <span>{row.name} <small e:if={row.detail}>{row.detail === "admin" ? "Admin" : row.detail === "member" ? "" : row.detail}</small></span>

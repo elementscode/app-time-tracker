@@ -61,10 +61,6 @@
   grid-column: 1 / -1;
 }
 
-.report-table td:first-child {
-  white-space: normal;
-}
-
 .report-table tfoot td {
   font-weight: var(--weight-semibold);
 }

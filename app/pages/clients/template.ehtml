@@ -132,7 +132,7 @@ function onArchive(state: State, project: ClientProject) {
         </thead>
         <tbody>
           <tr e:for={project of client.projects} class={[project.archived && "is-archived"]}>
-            <TableCell>
+            <TableCell wrap>
               <span class="project-name row">
                 <span class="swatch" style={{ background: project.color }}></span>
                 {project.name}

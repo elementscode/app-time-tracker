@@ -89,7 +89,6 @@
   .project-table th:first-child,
   .project-table td:first-child {
     width: 100%;
-    white-space: normal;
   }
 
   .project-table th:not(:first-child),
