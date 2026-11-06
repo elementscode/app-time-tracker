@@ -1,5 +1,9 @@
 import "./style.css";
 import { redirect } from "@elements/app";
+import { Button } from "@elements/ui/button";
+import { Card } from "@elements/ui/card";
+import { DateRangePicker } from "@elements/ui/date-range-picker";
+import { Table, TableHead, TableCell } from "@elements/ui/table";
 import { AppShell } from "#app/shared/templates/app-shell";
 import { CurrentUser } from "#app/shared/services/auth";
 import { addDays, dateRange, hours, isoDate, money, parseDate, weekStart } from "#app/shared/format";
@@ -55,21 +59,15 @@ function share(row: ReportRow, total: ReportRow): number {
 
           <div class="stack is-sm">
             <nav class="range-presets cluster" aria-label="Date presets">
-              <a e:for={p of presets(today)}
-                 class={["button is-sm", p.from === report.from && p.to === report.to ? "is-primary" : "is-ghost"]}
-                 href={`/reports?from=${p.from}&to=${p.to}`}>{p.label}</a>
+              <Button e:for={p of presets(today)}
+                      href={`/reports?from=${p.from}&to=${p.to}`}
+                      size="sm"
+                      variant={p.from === report.from && p.to === report.to ? "primary" : "ghost"}>{p.label}</Button>
             </nav>
 
             <form class="range-form" onsubmit={() => onRange(range)}>
-              <div class="field">
-                <label for="from">From</label>
-                <input id="from" type="date" class="is-sm" value={range.from} required>
-              </div>
-              <div class="field">
-                <label for="to">To</label>
-                <input id="to" type="date" class="is-sm" value={range.to} required>
-              </div>
-              <button type="submit" class="is-sm">Apply</button>
+              <DateRangePicker from={range.from} to={range.to} size="sm" label="Dates" align="end" required />
+              <Button type="submit" size="sm">Apply</Button>
             </form>
           </div>
         </div>
@@ -106,44 +104,43 @@ function share(row: ReportRow, total: ReportRow): number {
 </html>
 
 <ReportTable (title: string, label: string, rows: ReportRow[], total: ReportRow)>
-  <section class="card">
-    <div class="card-head"><h2>{title}</h2></div>
-    <div class="card-body">
-      <table class="report-table">
+  <Card title={title} level={2}>
+    <Table class="report-table">
+      <table>
         <thead>
           <tr>
-            <th>{label}</th>
-            <th>Hours</th>
-            <th>Billable</th>
-            <th>Amount</th>
+            <TableHead>{label}</TableHead>
+            <TableHead align="end">Hours</TableHead>
+            <TableHead align="end">Billable</TableHead>
+            <TableHead align="end">Amount</TableHead>
           </tr>
         </thead>
         <tbody>
           <tr e:for={row of rows}>
-            <td>
+            <TableCell>
               <span class="report-name row">
                 <span e:if={row.color} class="swatch" style={{ background: row.color }}></span>
                 <span>{row.name} <small e:if={row.detail}>{row.detail === "admin" ? "Admin" : row.detail === "member" ? "" : row.detail}</small></span>
               </span>
               <span class="share-bar" style={{ width: `${share(row, total)}%` }}></span>
-            </td>
-            <td>{hours(row.seconds)}</td>
-            <td>{hours(row.billableSeconds)}</td>
-            <td>{money(row.amountCents)}</td>
+            </TableCell>
+            <TableCell align="end">{hours(row.seconds)}</TableCell>
+            <TableCell align="end">{hours(row.billableSeconds)}</TableCell>
+            <TableCell align="end">{money(row.amountCents)}</TableCell>
           </tr>
           <tr e:if={rows.length === 0}>
-            <td colspan="4" class="hint">No time in this range.</td>
+            <TableCell colspan={4} class="hint">No time in this range.</TableCell>
           </tr>
         </tbody>
         <tfoot>
           <tr>
-            <td>Total</td>
-            <td>{hours(total.seconds)}</td>
-            <td>{hours(total.billableSeconds)}</td>
-            <td>{money(total.amountCents)}</td>
+            <TableCell>Total</TableCell>
+            <TableCell align="end">{hours(total.seconds)}</TableCell>
+            <TableCell align="end">{hours(total.billableSeconds)}</TableCell>
+            <TableCell align="end">{money(total.amountCents)}</TableCell>
           </tr>
         </tfoot>
       </table>
-    </div>
-  </section>
+    </Table>
+  </Card>
 </ReportTable>
