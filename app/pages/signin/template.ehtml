@@ -6,6 +6,7 @@ import { Badge } from "@elements/ui/badge";
 import { Button } from "@elements/ui/button";
 import { Field } from "@elements/ui/field";
 import { Input } from "@elements/ui/input";
+import { Item, ItemGroup, ItemMedia } from "@elements/ui/item";
 import { Brand } from "#app/shared/templates/brand";
 import { DemoLogin, signin } from "#app/shared/services/auth";
 import { initials } from "#app/shared/format";
@@ -96,20 +97,18 @@ function onPick(form: SigninForm, login: DemoLogin, password: string) {
           <section e:if={logins.length > 0} class="demo-logins stack is-sm">
             <p class="eyebrow">Demo accounts · password <code>{demoPassword}</code></p>
 
-            <div class="demo-list">
-              <button e:for={login of logins}
-                      type="button"
-                      class="demo-login is-ghost"
-                      disabled={form.busy}
-                      onclick={() => onPick(form, login, demoPassword)}>
-                <Avatar fallback={initials(login.name)} />
-                <span class="demo-who">
-                  <strong>{login.name}</strong>
-                  <small>{login.email}</small>
-                </span>
+            <ItemGroup label="Demo accounts" gap>
+              <Item e:for={login of logins}
+                    variant="outline"
+                    size="sm"
+                    title={login.name}
+                    description={login.email}
+                    disabled={form.busy}
+                    onclick={() => onPick(form, login, demoPassword)}>
+                <ItemMedia slot="media" variant="avatar"><Avatar fallback={initials(login.name)} /></ItemMedia>
                 <Badge variant={login.role === "admin" ? "accent" : "secondary"}>{login.role === "admin" ? "Admin" : "Team"}</Badge>
-              </button>
-            </div>
+              </Item>
+            </ItemGroup>
           </section>
         </div>
       </main>
