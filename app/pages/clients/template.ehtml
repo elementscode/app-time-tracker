@@ -1,4 +1,11 @@
 import "./style.css";
+import { Alert } from "@elements/ui/alert";
+import { Badge } from "@elements/ui/badge";
+import { Button } from "@elements/ui/button";
+import { Card, CardContent } from "@elements/ui/card";
+import { Field } from "@elements/ui/field";
+import { Input } from "@elements/ui/input";
+import { Table, TableHead, TableCell } from "@elements/ui/table";
 import { AppShell } from "#app/shared/templates/app-shell";
 import { CurrentUser } from "#app/shared/services/auth";
 import { hours, money } from "#app/shared/format";
@@ -70,32 +77,29 @@ function onArchive(state: State, project: ClientProject) {
           <h1>Clients and projects</h1>
         </div>
 
-        <p e:if={state.error} class="callout is-danger" role="alert">{state.error}</p>
+        <Alert e:if={state.error} variant="danger" description={state.error} />
 
         <div class="clients-grid">
           <div class="stack is-lg">
             <ClientCard e:for={client of state.clients} {client} {state} />
           </div>
 
-          <section class="card">
-            <div class="card-head"><h2>New client</h2></div>
-            <form class="card-body stack" onsubmit={() => onAddClient(state, form)}>
-              <div class="field">
-                <label for="client-name">Company</label>
-                <input id="client-name" value={form.name} required>
-              </div>
-              <div class="field">
-                <label for="client-contact">Contact</label>
-                <input id="client-contact" value={form.contactName} autocomplete="off">
-              </div>
-              <div class="field">
-                <label for="client-email">Billing email</label>
-                <input id="client-email" type="email" value={form.email} autocapitalize="none" spellcheck={false} required>
-                <p class="hint">Invoices are emailed here.</p>
-              </div>
-              <button type="submit" class="is-primary">Add client</button>
-            </form>
-          </section>
+          <Card title="New client" level={2}>
+            <CardContent>
+              <form class="stack" onsubmit={() => onAddClient(state, form)}>
+                <Field label="Company">
+                  <Input value={form.name} required />
+                </Field>
+                <Field label="Contact">
+                  <Input value={form.contactName} attrs={{ autocomplete: "off" }} />
+                </Field>
+                <Field label="Billing email" description="Invoices are emailed here.">
+                  <Input type="email" value={form.email} required attrs={{ autocapitalize: "none", spellcheck: "false" }} />
+                </Field>
+                <Button type="submit" variant="primary">Add client</Button>
+              </form>
+            </CardContent>
+          </Card>
         </div>
       </div>
     </AppShell>
@@ -107,13 +111,9 @@ function onArchive(state: State, project: ClientProject) {
   state: State,
   private draft: NewProject = { clientId: client.id, name: "", rate: "", color: COLORS[0] },
 )>
-  <section class="card client-card">
-    <div class="card-head">
-      <h2>{client.name}</h2>
-      <span class="client-contact">{client.contactName ? `${client.contactName} · ` : ""}{client.email}</span>
-    </div>
-    <div class="card-body">
-      <table class="project-table">
+  <Card title={client.name} description={`${client.contactName ? `${client.contactName} · ` : ""}${client.email}`} level={2} class="client-card">
+    <Table class="project-table">
+      <table>
         <colgroup>
           <col>
           <col class="col-hours">
@@ -123,47 +123,47 @@ function onArchive(state: State, project: ClientProject) {
         </colgroup>
         <thead>
           <tr>
-            <th>Project</th>
-            <th class="is-hours">Hours</th>
-            <th class="is-hours">Unbilled $</th>
-            <th>Rate / h</th>
-            <th><span class="sr-only">Actions</span></th>
+            <TableHead>Project</TableHead>
+            <TableHead align="end" class="is-hours">Hours</TableHead>
+            <TableHead align="end" class="is-hours">Unbilled $</TableHead>
+            <TableHead align="end">Rate / h</TableHead>
+            <TableHead align="end"><span class="sr-only">Actions</span></TableHead>
           </tr>
         </thead>
         <tbody>
           <tr e:for={project of client.projects} class={[project.archived && "is-archived"]}>
-            <td>
+            <TableCell>
               <span class="project-name row">
                 <span class="swatch" style={{ background: project.color }}></span>
                 {project.name}
-                <span e:if={project.archived} class="pill">Archived</span>
+                <Badge e:if={project.archived} variant="secondary">Archived</Badge>
               </span>
-            </td>
-            <td class="is-hours">{hours(project.totalSeconds)}</td>
-            <td class="is-hours">{money(Math.round(project.unbilledSeconds * project.rateCents / 3600))}</td>
-            <td>
-              <input class="rate-input is-sm"
+            </TableCell>
+            <TableCell align="end" class="is-hours">{hours(project.totalSeconds)}</TableCell>
+            <TableCell align="end" class="is-hours">{money(Math.round(project.unbilledSeconds * project.rateCents / 3600))}</TableCell>
+            <TableCell align="end">
+              <Input class="rate-input"
+                     size="sm"
                      value={(project.rateCents / 100).toFixed(2)}
-                     inputmode="decimal"
-                     aria-label={`Hourly rate for ${project.name}`}
-                     onchange={(e) => onRate(state, project, e)}>
-            </td>
-            <td>
-              <button class="is-ghost is-sm" onclick={() => onArchive(state, project)}>{project.archived ? "Restore" : "Archive"}</button>
-            </td>
+                     attrs={{ inputmode: "decimal", "aria-label": `Hourly rate for ${project.name}` }}
+                     onchange={(e) => onRate(state, project, e)} />
+            </TableCell>
+            <TableCell align="end">
+              <Button variant="ghost" size="sm" onclick={() => onArchive(state, project)}>{project.archived ? "Restore" : "Archive"}</Button>
+            </TableCell>
           </tr>
           <tr e:if={client.projects.length === 0}>
-            <td colspan="5" class="hint">No projects yet.</td>
+            <TableCell colspan={5} class="hint">No projects yet.</TableCell>
           </tr>
         </tbody>
       </table>
+    </Table>
 
-      <form class="add-project" onsubmit={() => onAddProject(state, draft)}>
-        <input class="is-sm is-name" value={draft.name} placeholder="New project" aria-label="Project name" required>
-        <input class="is-sm" value={draft.rate} placeholder="Rate $/h" inputmode="decimal" aria-label="Hourly rate" required>
-        <input class="is-sm" type="color" value={draft.color} aria-label="Color">
-        <button type="submit" class="is-sm">Add project</button>
-      </form>
-    </div>
-  </section>
+    <form class="add-project" onsubmit={() => onAddProject(state, draft)}>
+      <Input class="is-name" size="sm" value={draft.name} placeholder="New project" required attrs={{ "aria-label": "Project name" }} />
+      <Input size="sm" value={draft.rate} placeholder="Rate $/h" required attrs={{ inputmode: "decimal", "aria-label": "Hourly rate" }} />
+      <input class="input is-sm" type="color" value={draft.color} aria-label="Color">
+      <Button type="submit" size="sm" block>Add project</Button>
+    </form>
+  </Card>
 </ClientCard>
