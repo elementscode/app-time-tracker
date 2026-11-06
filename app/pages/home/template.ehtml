@@ -1,6 +1,19 @@
 import "./style.css";
 import { LiveView } from "@elements/app";
+import { Alert } from "@elements/ui/alert";
+import { AlertDialog, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@elements/ui/alert-dialog";
 import { Avatar } from "@elements/ui/avatar";
+import { Badge } from "@elements/ui/badge";
+import { Button } from "@elements/ui/button";
+import { Card, CardContent, CardFooter } from "@elements/ui/card";
+import { Checkbox } from "@elements/ui/checkbox";
+import { DatePicker } from "@elements/ui/date-picker";
+import { Empty } from "@elements/ui/empty";
+import { Field } from "@elements/ui/field";
+import { Icon } from "@elements/ui/icon";
+import { Input } from "@elements/ui/input";
+import { Label } from "@elements/ui/label";
+import { NativeSelect } from "@elements/ui/native-select";
 import { AppShell } from "#app/shared/templates/app-shell";
 import { CurrentUser } from "#app/shared/services/auth";
 import { Entry, ProjectOption } from "#app/shared/services/entries";
@@ -25,8 +38,6 @@ interface ManualForm {
 interface DayGroup {
   id: string;
   date: string;
-  seconds: number;
-  entries: Entry[];
 }
 
 function elapsed(entry: Entry, now: number): number {
@@ -53,28 +64,26 @@ function dayLabel(date: string, today: string): string {
   return parseDate(date).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
 }
 
-/** The last two weeks of the person's entries, newest day first. */
-function recentDays(own: LiveView<Entry>, today: string, now: number): DayGroup[] {
+/**
+ * The days in the last two weeks with entries, newest first. A day holds only
+ * its date, so the loop keeps each day's rows while the clock ticks.
+ */
+function recentDays(own: LiveView<Entry>, today: string): DayGroup[] {
   let since = addDays(today, -13);
-  let days = new Map<string, DayGroup>();
+  let dates = new Set(own.filter((e) => e.workDate >= since).map((e) => e.workDate));
 
-  let recent = own
-    .filter((e) => e.workDate >= since)
+  return [...dates].sort((a, b) => (a < b ? 1 : -1)).map((date) => ({ id: date, date }));
+}
+
+/** One day's entries, newest first. */
+function entriesOn(own: LiveView<Entry>, date: string): Entry[] {
+  return own
+    .filter((e) => e.workDate === date)
     .sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt));
+}
 
-  for (let entry of recent) {
-    let day = days.get(entry.workDate);
-
-    if (!day) {
-      day = { id: entry.workDate, date: entry.workDate, seconds: 0, entries: [] };
-      days.set(entry.workDate, day);
-    }
-
-    day.entries.push(entry);
-    day.seconds += elapsed(entry, now);
-  }
-
-  return [...days.values()].sort((a, b) => (a.date < b.date ? 1 : -1));
+function daySeconds(own: LiveView<Entry>, date: string, now: number): number {
+  return entriesOn(own, date).reduce((total, e) => total + elapsed(e, now), 0);
 }
 
 function weekTotals(own: LiveView<Entry>, today: string, now: number) {
@@ -176,10 +185,8 @@ function onAddManual(own: LiveView<Entry>, me: CurrentUser, projects: ProjectOpt
   }
 }
 
-function onDelete(own: LiveView<Entry>, entry: Entry) {
-  if (confirm(`Delete ${duration(entry.seconds)} on ${entry.projectName}?`)) {
-    own.delete(entry);
-  }
+function projectChoices(projects: ProjectOption[]) {
+  return projects.map((p) => ({ value: p.id, label: `${p.clientName} · ${p.name}` }));
 }
 
 function onTick(tick: { now: number }) {
@@ -208,56 +215,54 @@ function onTick(tick: { now: number }) {
         <div class="stack is-xl">
           <TimerCard {own} {me} {projects} {timer} now={tick.now} />
 
-          <section class="card">
-            <div class="card-head"><h2>Add time by hand</h2></div>
-            <div class="card-body stack">
+          <Card title="Add time by hand" level={2}>
+            <CardContent class="stack">
               <form class="manual-form" onsubmit={() => onAddManual(own, me, projects, manual)}>
-                <div class="field is-project">
-                  <label for="manual-project">Project</label>
-                  <select id="manual-project" value={manual.projectId}>
-                    <option e:for={p of projects} value={p.id}>{p.clientName} · {p.name}</option>
-                  </select>
-                </div>
+                <Field label="Project" class="is-project" reserveError={false}>
+                  <NativeSelect value={manual.projectId} options={projectChoices(projects)} block />
+                </Field>
 
-                <div class="field">
-                  <label for="manual-date">Date</label>
-                  <input id="manual-date" type="date" value={manual.workDate} max={today} required>
-                </div>
+                <Field label="Date" reserveError={false}>
+                  <DatePicker value={manual.workDate} max={today} format={{ dateStyle: "medium" }} required block />
+                </Field>
 
-                <div class="field">
-                  <label for="manual-duration">Hours</label>
-                  <input id="manual-duration" value={manual.duration} placeholder="1:30" inputmode="decimal" required>
-                </div>
+                <Field label="Hours" reserveError={false}>
+                  <Input value={manual.duration} placeholder="1:30" required attrs={{ inputmode: "decimal" }} />
+                </Field>
 
-                <div class="field is-note">
-                  <label for="manual-note">Note</label>
-                  <input id="manual-note" value={manual.note} placeholder="What did you work on?">
-                </div>
+                <Field label="Note" class="is-note" reserveError={false}>
+                  <Input value={manual.note} placeholder="What did you work on?" />
+                </Field>
 
-                <button type="submit" class="is-primary">Add</button>
+                <Button type="submit" variant="primary">Add</Button>
               </form>
 
               <div class="manual-foot cluster">
-                <label><input type="checkbox" checked={manual.billable}> Billable</label>
-                <p e:if={manual.error} class="error" role="alert">{manual.error}</p>
+                <Label><Checkbox checked={manual.billable} /> Billable</Label>
               </div>
-            </div>
-          </section>
+
+              <Alert e:if={manual.error} variant="danger" description={manual.error} />
+            </CardContent>
+          </Card>
 
           <section class="stack">
             <h2>Recent time</h2>
 
-            <p e:if={recentDays(own, today, tick.now).length === 0} class="empty-note">No time in the last two weeks. Start the timer above.</p>
+            <Empty e:if={recentDays(own, today).length === 0}
+                   title="No time in the last two weeks"
+                   description="Start the timer above.">
+              <Icon slot="icon" name="clock" />
+            </Empty>
 
             <div>
-              <div e:for={day of recentDays(own, today, tick.now)} class="day-group">
+              <div e:for={day of recentDays(own, today)} class="day-group">
                 <div class="day-head row">
                   <h3>{dayLabel(day.date, today)}</h3>
-                  <span class="num">{hours(day.seconds)} h</span>
+                  <span class="num">{hours(daySeconds(own, day.date, tick.now))} h</span>
                 </div>
 
                 <ul class="entry-list">
-                  <EntryRow e:for={entry of day.entries} {entry} {own} {me} {projects} {timer} now={tick.now} />
+                  <EntryRow e:for={entry of entriesOn(own, day.date)} {entry} {own} {me} {projects} {timer} now={tick.now} />
                 </ul>
               </div>
             </div>
@@ -267,9 +272,8 @@ function onTick(tick: { now: number }) {
         <aside class="stack is-lg">
           <TeamNow {team} {me} now={tick.now} />
 
-          <section class="card side-card">
-            <div class="card-head"><h2>Your week</h2></div>
-            <div class="card-body">
+          <Card title="Your week" level={2} class="side-card">
+            <CardContent>
               <dl class="week-stats">
                 <div>
                   <dt>Today</dt>
@@ -288,11 +292,11 @@ function onTick(tick: { now: number }) {
                   <dd>{weekTotals(own, today, tick.now).entries}</dd>
                 </div>
               </dl>
-            </div>
-            <div class="card-foot">
-              <a class="button is-sm" href="/week">Open week view</a>
-            </div>
-          </section>
+            </CardContent>
+            <CardFooter>
+              <Button href="/week" size="sm">Open week view</Button>
+            </CardFooter>
+          </Card>
         </aside>
       </div>
     </AppShell>
@@ -306,8 +310,8 @@ function onTick(tick: { now: number }) {
   timer: TimerForm,
   now: number,
 )>
-  <section class={["card timer-card", runningEntry(own) && "is-running"]} aria-label="Timer">
-    <div class="card-body stack">
+  <Card class={["timer-card", runningEntry(own) && "is-running"].filter(Boolean).join(" ")} attrs={{ role: "region", "aria-label": "Timer" }}>
+    <CardContent class="stack">
       <div class="timer-row">
         <div class="timer-clock" aria-live="off">{runningEntry(own) ? clock(elapsed(runningEntry(own)!, now)) : "0:00:00"}</div>
 
@@ -316,16 +320,14 @@ function onTick(tick: { now: number }) {
             <span class="swatch" style={{ background: runningEntry(own)!.projectColor }}></span>
             <span class="truncate">{runningEntry(own)!.projectName} <small>· {runningEntry(own)!.clientName}</small></span>
           </div>
-          <button class="is-danger" onclick={() => onStop(own, timer, runningEntry(own)!)}>Stop</button>
-          <input value={runningEntry(own)!.note} placeholder="What are you working on?" aria-label="Note">
+          <Button variant="danger" onclick={() => onStop(own, timer, runningEntry(own)!)}>Stop</Button>
+          <Input value={runningEntry(own)!.note} placeholder="What are you working on?" attrs={{ "aria-label": "Note" }} />
         </div>
 
         <form e:else class="timer-form" onsubmit={() => onStart(own, me, projects, timer, timer.projectId, timer.note)}>
-          <select value={timer.projectId} aria-label="Project">
-            <option e:for={p of projects} value={p.id}>{p.clientName} · {p.name}</option>
-          </select>
-          <input value={timer.note} placeholder="What are you working on?" aria-label="Note">
-          <button type="submit" class="is-primary">Start timer</button>
+          <NativeSelect value={timer.projectId} options={projectChoices(projects)} block attrs={{ "aria-label": "Project" }} />
+          <Input value={timer.note} placeholder="What are you working on?" attrs={{ "aria-label": "Note" }} />
+          <Button type="submit" variant="primary">Start timer</Button>
         </form>
       </div>
 
@@ -333,10 +335,11 @@ function onTick(tick: { now: number }) {
         <span e:if={runningEntry(own)} class="live-dot"></span>
         <span e:if={runningEntry(own)}>Running since {new Date(runningEntry(own)!.startedAt!).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}. The note saves when you stop.</span>
         <span e:else>Pick a project and start. Starting another timer stops this one.</span>
-        <p e:if={timer.error} class="error" role="alert">{timer.error}</p>
       </div>
-    </div>
-  </section>
+
+      <Alert e:if={timer.error} variant="danger" description={timer.error} />
+    </CardContent>
+  </Card>
 </TimerCard>
 
 <EntryRow (
@@ -354,8 +357,8 @@ function onTick(tick: { now: number }) {
       <div class="cluster is-xs">
         <strong>{entry.projectName}</strong>
         <small>{entry.clientName}</small>
-        <span e:if={entry.invoiceId} class="pill">Invoiced</span>
-        <span e:if={!entry.billable} class="pill is-warning">Non-billable</span>
+        <Badge e:if={entry.invoiceId} variant="secondary">Invoiced</Badge>
+        <Badge e:if={!entry.billable} variant="warning">Non-billable</Badge>
       </div>
       <div e:if={entry.note} class="entry-note truncate">{entry.note}</div>
     </div>
@@ -363,28 +366,29 @@ function onTick(tick: { now: number }) {
     <span class="entry-time">{entry.startedAt ? clock(elapsed(entry, now)) : duration(entry.seconds)}</span>
 
     <div class="entry-actions row">
-      <button e:if={!entry.startedAt}
-              title="Start a timer on this"
-              aria-label={`Start a timer on ${entry.projectName}`}
+      <Button e:if={!entry.startedAt}
+              icon
+              label={`Start a timer on ${entry.projectName}`}
+              attrs={{ title: "Start a timer on this" }}
               onclick={() => onStart(own, me, projects, timer, entry.projectId, entry.note)}>
-        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7-4.5z" fill="currentColor"/></svg>
-      </button>
-      <button e:if={!entry.invoiceId && !entry.startedAt}
-              title="Delete"
-              aria-label={`Delete entry on ${entry.projectName}`}
-              onclick={() => onDelete(own, entry)}>
-        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 4.5h9M6.5 4.5V3h3v1.5M5 4.5l.5 8h5l.5-8" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </button>
+        <Icon name="play" />
+      </Button>
+      <AlertDialog e:if={!entry.invoiceId && !entry.startedAt} title={`Delete ${duration(entry.seconds)} on ${entry.projectName}?`} size="sm">
+        <Button slot="trigger" icon label={`Delete entry on ${entry.projectName}`} attrs={{ title: "Delete" }}>
+          <Icon name="trash" />
+        </Button>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogAction variant="danger" onclick={() => own.delete(entry)}>Delete</AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialog>
     </div>
   </li>
 </EntryRow>
 
 <TeamNow (team: LiveView<Entry>, me: CurrentUser, now: number)>
-  <section class="card side-card">
-    <div class="card-head row">
-      <h2>Running now</h2>
-    </div>
-    <div class="card-body">
+  <Card title="Running now" level={2} class="side-card">
+    <CardContent>
       <p e:if={team.filter((e) => e.startedAt != null).length === 0} class="entry-note">No timers running.</p>
 
       <ul class="team-list">
@@ -399,6 +403,6 @@ function onTick(tick: { now: number }) {
           <span class="team-clock">{clock(elapsed(entry, now))}</span>
         </li>
       </ul>
-    </div>
-  </section>
+    </CardContent>
+  </Card>
 </TeamNow>

@@ -62,7 +62,7 @@
   font-weight: var(--weight-regular, 400);
 }
 
-.timer-running input {
+.timer-running .input {
   grid-column: 1 / -1;
 }
 
@@ -97,16 +97,7 @@
   align-items: end;
 }
 
-.manual-form .field {
-  margin: 0;
-}
-
-.manual-foot {
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
-.manual-foot label {
+.manual-foot .label {
   font-size: var(--text-sm);
   color: var(--ink-soft);
 }
@@ -182,16 +173,6 @@
   min-width: 6.5rem;
 }
 
-.entry-actions button svg {
-  display: block;
-}
-
-.empty-note {
-  padding: var(--space-6) 0;
-  color: var(--ink-soft);
-  text-align: center;
-}
-
 .side-card .card-body {
   padding: var(--space-4) var(--space-5);
 }
@@ -254,21 +235,28 @@
     gap: var(--space-4);
   }
 
-  .timer-form,
-  .manual-form {
-    grid-template-columns: 1fr 1fr;
+  .timer-form {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .timer-form select,
-  .timer-form input,
+  .manual-form {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .manual-form .is-project,
+  .manual-form .is-note,
+  .manual-form > .button {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
   .manual-form .is-project,
   .manual-form .is-note {
-    grid-column: 1 / -1;
+    justify-self: stretch;
   }
 
-  .timer-form button,
-  .manual-form button {
-    grid-column: 1 / -1;
+  .timer-form > .button {
+    justify-self: start;
   }
 
   .entry {
@@ -277,7 +265,7 @@
   }
 
   .entry .swatch,
-  .entry-what {
+  .entry .entry-what {
     grid-row: 1 / span 2;
   }
 
@@ -292,7 +280,4 @@
     min-width: 0;
   }
 
-  .entry-actions button {
-    padding: var(--space-1) var(--space-2);
-  }
 }
