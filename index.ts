@@ -1,4 +1,4 @@
-import { App, getEnv, redirect } from "@elements/app";
+import { App, env, redirect } from "@elements/app";
 import config from "#config";
 import home from "#app/pages/home";
 import signin from "#app/pages/signin";
@@ -42,7 +42,7 @@ app.error((req, res, err) => {
   }
 });
 
-if (getEnv() === "production" && !stripeConfigured()) {
+if (env() === "production" && !stripeConfigured()) {
   throw new Error("STRIPE_SECRET_KEY is required in production.");
 }
 
