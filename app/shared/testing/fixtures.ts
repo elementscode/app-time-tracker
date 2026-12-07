@@ -1,4 +1,4 @@
-import { session, sql } from "@elements/app";
+import { session, db } from "@elements/app";
 
 export interface Fixture {
   adminId: string;
@@ -11,11 +11,11 @@ export interface Fixture {
 
 /** A tiny agency: an admin, two members, one client with a $120/h project. */
 export function agency(): Fixture {
-  let user = (email: string, name: string, role: string) => sql<{ id: string }>(`
+  let user = (email: string, name: string, role: string) => db.query<{ id: string }>`
     insert into users (email, name, role, passwordHash)
          values (${email}, ${name}, ${role}::userRole, crypt('timesheaf', genSalt('bf', 4)))
       returning id
-  `).firstOrThrow().id;
+  `.firstOrThrow().id;
 
   // Emails are unique, and test files run at once against one database, so
   // each call gets its own.
@@ -25,13 +25,13 @@ export function agency(): Fixture {
   let memberId = user(memberEmail, "Mel Member", "member");
   let otherId = user(`other-${tag}@test.test`, "Oli Other", "member");
 
-  let clientId = sql<{ id: string }>(`
+  let clientId = db.query<{ id: string }>`
     insert into clients (name, contactName, email) values ('Acme', 'Wile', 'billing@acme.test') returning id
-  `).firstOrThrow().id;
+  `.firstOrThrow().id;
 
-  let projectId = sql<{ id: string }>(`
+  let projectId = db.query<{ id: string }>`
     insert into projects (clientId, name, rateCents) values (${clientId}, 'Site', 12000) returning id
-  `).firstOrThrow().id;
+  `.firstOrThrow().id;
 
   return { adminId, memberId, otherId, clientId, projectId, memberEmail };
 }
@@ -41,11 +41,11 @@ export function signInAs(id: string, role: "admin" | "member") {
 }
 
 export function addEntry(userId: string, projectId: string, workDate: string, seconds: number, billable = true): string {
-  return sql<{ id: string }>(`
+  return db.query<{ id: string }>`
     insert into timeEntries (userId, projectId, workDate, seconds, billable)
          values (${userId}, ${projectId}, ${workDate}::date, ${seconds}, ${billable})
       returning id
-  `).firstOrThrow().id;
+  `.firstOrThrow().id;
 }
 
 /** The message a call throws, or "" when it does not throw. */

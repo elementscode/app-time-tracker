@@ -1,4 +1,4 @@
-import { test, equal, assert, fatalf, sql } from "@elements/app";
+import { test, equal, assert, fatalf, db } from "@elements/app";
 import { timeEntries } from "#app/shared/services/entries";
 import { agency, addEntry, rejects, signInAs } from "#app/shared/testing/fixtures";
 
@@ -27,7 +27,7 @@ test("time entries", () => {
     let second = await rejects(() => view.insert({ projectId: f.projectId, workDate: "2026-09-30", startedAt: new Date(), note: "" }));
     equal(second, "Stop the running timer first.");
 
-    sql(`update timeEntries set startedAt = now() - interval '25 minutes' where id = ${running.id}`);
+    db.query`update timeEntries set startedAt = now() - interval '25 minutes' where id = ${running.id}`;
     let stopped = view.update({ ...running, startedAt: null, note: "Call" });
 
     equal(stopped.startedAt, null);
@@ -44,7 +44,7 @@ test("time entries", () => {
     equal(message, "You can only track your own time.");
 
     let id = addEntry(f.otherId, f.projectId, "2026-09-29", 600);
-    let row = sql<any>(`select * from timeEntries where id = ${id}`).firstOrThrow();
+    let row = db.query<any>`select * from timeEntries where id = ${id}`.firstOrThrow();
     message = await rejects(() => theirs.delete({ ...row, workDate: "2026-09-29" }));
     equal(message, "That entry belongs to someone else.");
   });
@@ -52,7 +52,7 @@ test("time entries", () => {
   test("invoiced time is locked", async () => {
     let f = agency();
     let id = addEntry(f.memberId, f.projectId, "2026-09-10", 3600);
-    sql(`select buildInvoice(${f.clientId}, '2026-09-01', '2026-09-30')`);
+    db.query`select buildInvoice(${f.clientId}, '2026-09-01', '2026-09-30')`;
 
     signInAs(f.memberId, "member");
     let view = timeEntries.view({ userId: f.memberId });

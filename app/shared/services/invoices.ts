@@ -1,4 +1,4 @@
-import { ForbiddenError, LiveTable, NotFoundError, ValidationError, email, getAppUrl, sql } from "@elements/app";
+import { ForbiddenError, LiveTable, NotFoundError, ValidationError, email, getAppUrl, sql, db } from "@elements/app";
 import config from "#config";
 import { requireAdmin } from "#app/shared/services/auth";
 import { addDays, isIsoDate, isoDate, invoiceNumber, money } from "#app/shared/format";
@@ -33,7 +33,7 @@ export interface InvoiceLine {
   amountCents: number;
 }
 
-const INVOICE_SELECT = sql.raw(`
+const INVOICE_SELECT = sql`
   select i.id,
          i.number,
          i.clientId,
@@ -51,7 +51,7 @@ const INVOICE_SELECT = sql.raw(`
          i.createdAt
     from invoices i
     join clients c on c.id = i.clientId
-`);
+`;
 
 /**
  * Invoices change from Stripe as well as from the app, so a trigger announces
@@ -61,10 +61,10 @@ const INVOICE_SELECT = sql.raw(`
 export let invoices: LiveTable<Invoice> = new LiveTable<Invoice>({
   select: (partition) => {
     if (partition.token) {
-      return sql<Invoice>(`${INVOICE_SELECT} where i.token = ${partition.token}`);
+      return sql`${INVOICE_SELECT} where i.token = ${partition.token}`;
     }
 
-    return sql<Invoice>(`${INVOICE_SELECT}`);
+    return sql`${INVOICE_SELECT}`;
   },
 
   insert: () => {
@@ -81,7 +81,7 @@ export let invoices: LiveTable<Invoice> = new LiveTable<Invoice>({
 });
 
 export function invoiceById(id: string): Invoice {
-  let invoice = sql<Invoice>(`${INVOICE_SELECT} where i.id = ${id}`).first();
+  let invoice = db.query<Invoice>`${INVOICE_SELECT} where i.id = ${id}`.first();
 
   if (!invoice) {
     throw new NotFoundError("No such invoice.");
@@ -91,7 +91,7 @@ export function invoiceById(id: string): Invoice {
 }
 
 export function invoiceByToken(token: string): Invoice {
-  let invoice = sql<Invoice>(`${INVOICE_SELECT} where i.token = ${token}`).first();
+  let invoice = db.query<Invoice>`${INVOICE_SELECT} where i.token = ${token}`.first();
 
   if (!invoice) {
     throw new NotFoundError("No such invoice.");
@@ -101,14 +101,14 @@ export function invoiceByToken(token: string): Invoice {
 }
 
 export function invoiceLines(invoiceId: string): InvoiceLine[] {
-  return sql<InvoiceLine>(`
+  return db.query<InvoiceLine>`
       select l.id, l.description, c.name as clientName, l.seconds, l.rateCents, l.amountCents
         from invoiceLines l
         join projects p on p.id = l.projectId
         join clients c on c.id = p.clientId
        where l.invoiceId = ${invoiceId}
     order by l.amountCents desc
-  `).all();
+  `.all();
 }
 
 export function payUrl(invoice: Invoice): string {
@@ -131,7 +131,7 @@ export function previewInvoice(clientId: string, from: string, to: string): Invo
   checkRange(clientId, from, to);
 
   // The same grouping buildInvoice() writes, read without writing.
-  return sql<InvoiceLine>(`
+  return db.query<InvoiceLine>`
       select p.id, p.name as description, c.name as clientName,
              sum(e.seconds)::int as seconds,
              p.rateCents,
@@ -147,7 +147,7 @@ export function previewInvoice(clientId: string, from: string, to: string): Invo
          and e.workDate between ${from}::date and ${to}::date
     group by p.id, p.name, c.name, p.rateCents
     order by amountCents desc
-  `).all();
+  `.all();
 }
 
 /** Gathers the unbilled entries into a draft. Returns its id. @rpc */
@@ -155,7 +155,7 @@ export function createInvoice(clientId: string, from: string, to: string): strin
   requireAdmin();
   checkRange(clientId, from, to);
 
-  let row = sql<{ id: string | null }>(`select buildInvoice(${clientId}, ${from}::date, ${to}::date) as id`).firstOrThrow();
+  let row = db.query<{ id: string | null }>`select buildInvoice(${clientId}, ${from}::date, ${to}::date) as id`.firstOrThrow();
 
   if (!row.id) {
     throw new ValidationError("There is no unbilled billable time for that client in that range.");
@@ -169,12 +169,12 @@ export function sendInvoice(id: string) {
   requireAdmin();
 
   let dueDate = addDays(isoDate(new Date()), 30);
-  let sent = sql<{ id: string }>(`
+  let sent = db.query<{ id: string }>`
     update invoices
        set status = 'sent', sentAt = now(), dueDate = ${dueDate}::date
      where id = ${id} and status = 'draft'
     returning id
-  `).first();
+  `.first();
 
   if (!sent) {
     throw new ValidationError("Only a draft can be sent.");
@@ -215,7 +215,7 @@ export function emailInvoice(invoice: Invoice) {
 export function deleteDraft(id: string) {
   requireAdmin();
 
-  let deleted = sql<{ id: string }>(`delete from invoices where id = ${id} and status = 'draft' returning id`).first();
+  let deleted = db.query<{ id: string }>`delete from invoices where id = ${id} and status = 'draft' returning id`.first();
 
   if (!deleted) {
     throw new ValidationError("Only a draft can be deleted.");

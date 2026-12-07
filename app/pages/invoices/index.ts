@@ -1,4 +1,4 @@
-import { Request, Response, sql } from "@elements/app";
+import { Request, Response, db } from "@elements/app";
 import { requireAdmin } from "#app/shared/services/auth";
 import { invoices } from "#app/shared/services/invoices";
 import { isoDate } from "#app/shared/format";
@@ -8,7 +8,7 @@ export default function route(req: Request, res: Response) {
   let me = requireAdmin();
   let now = new Date();
 
-  let clients = sql<ClientUnbilled>(`
+  let clients = db.query<ClientUnbilled>`
       select c.id, c.name,
              coalesce(round(sum(e.seconds * p.rateCents / 3600.0)), 0)::int as unbilledCents,
              min(e.workDate)::text as firstDate,
@@ -22,7 +22,7 @@ export default function route(req: Request, res: Response) {
          and e.seconds > 0
     group by c.id, c.name
     order by c.name
-  `).all();
+  `.all();
 
   let first = clients.find((c) => c.unbilledCents > 0) ?? clients[0];
 

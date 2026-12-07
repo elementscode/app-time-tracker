@@ -1,4 +1,4 @@
-import { test, equal, sql } from "@elements/app";
+import { test, equal, db } from "@elements/app";
 import { createInvoice, deleteDraft, invoiceById, invoiceLines, previewInvoice, sendInvoice } from "#app/shared/services/invoices";
 import { agency, addEntry, rejects, signInAs } from "#app/shared/testing/fixtures";
 
@@ -49,7 +49,7 @@ test("invoices", () => {
     let id = createInvoice(f.clientId, "2026-09-01", "2026-09-30");
     deleteDraft(id);
 
-    let row = sql<{ invoiceId: string | null }>(`select invoiceId from timeEntries where id = ${entry}`).firstOrThrow();
+    let row = db.query<{ invoiceId: string | null }>`select invoiceId from timeEntries where id = ${entry}`.firstOrThrow();
     equal(row.invoiceId, null);
   });
 

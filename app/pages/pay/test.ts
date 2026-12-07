@@ -1,4 +1,4 @@
-import { test, equal, sql } from "@elements/app";
+import { test, equal, db } from "@elements/app";
 import { payInvoice } from "./services";
 import { payTestInvoice } from "#app/pages/checkout-test/services";
 import { recordPayment } from "#app/shared/checkout";
@@ -7,7 +7,7 @@ import { createInvoice, invoiceById, sendInvoice } from "#app/shared/services/in
 import { agency, addEntry, rejects, signInAs } from "#app/shared/testing/fixtures";
 
 function tokenOf(id: string): string {
-  return sql<{ token: string }>(`select token from invoices where id = ${id}`).firstOrThrow().token;
+  return db.query<{ token: string }>`select token from invoices where id = ${id}`.firstOrThrow().token;
 }
 
 test("pay page", () => {
@@ -21,7 +21,7 @@ test("pay page", () => {
 
     equal(await rejects(() => payInvoice(token)), "No such invoice.");
 
-    sql(`update invoices set status = 'paid' where id = ${id}`);
+    db.query`update invoices set status = 'paid' where id = ${id}`;
     equal(await rejects(() => payInvoice(token)), "This invoice is already paid.");
 
     if (testCheckout()) {
@@ -55,9 +55,9 @@ test("pay page", () => {
     equal(invoice.status, "paid");
     equal(invoice.paidAt !== null, true);
 
-    let payments = sql<{ stripeSessionId: string; amountTotal: number; currency: string }>(`
+    let payments = db.query<{ stripeSessionId: string; amountTotal: number; currency: string }>`
       select stripeSessionId, amountTotal, currency from payments where invoiceId = ${id}
-    `).all();
+    `.all();
 
     equal(payments.length, 1);
     equal(payments[0].stripeSessionId, `test_${id}`);
@@ -78,7 +78,7 @@ test("pay page", () => {
     let paidAt = invoiceById(id).paidAt;
     recordPayment(sessionId, id, 12000, "usd");
 
-    equal(sql<{ n: number }>(`select count(*)::int as n from payments where invoiceId = ${id}`).firstOrThrow().n, 1);
+    equal(db.query<{ n: number }>`select count(*)::int as n from payments where invoiceId = ${id}`.firstOrThrow().n, 1);
     equal(invoiceById(id).paidAt, paidAt);
   });
 });

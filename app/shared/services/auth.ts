@@ -1,4 +1,4 @@
-import { AuthError, ForbiddenError, session, sql } from "@elements/app";
+import { AuthError, ForbiddenError, session, db } from "@elements/app";
 
 export interface CurrentUser {
   id: string;
@@ -24,12 +24,12 @@ const DEMO_EMAILS = [
 ];
 
 export function demoLogins(): DemoLogin[] {
-  return sql<DemoLogin>(`
+  return db.query<DemoLogin>`
     select email, name, role::text as role
       from users
      where email = any(${DEMO_EMAILS})
   order by (role = 'admin') desc, name
-  `).all();
+  `.all();
 }
 
 /** @rpc */
@@ -40,12 +40,12 @@ export function signin(email: string, password: string) {
     throw new AuthError("Enter your email and password.");
   }
 
-  let user = sql<CurrentUser>(`
+  let user = db.query<CurrentUser>`
     select id, name, email, role::text as role
       from users
      where email = ${address}
        and passwordHash = crypt(${password}, passwordHash)
-  `).first();
+  `.first();
 
   if (!user) {
     throw new AuthError("That email and password do not match.");
@@ -63,11 +63,11 @@ export function signout() {
 export function currentUser(): CurrentUser {
   session.isLoggedInOrThrow();
 
-  let user = sql<CurrentUser>(`
+  let user = db.query<CurrentUser>`
     select id, name, email, role::text as role
       from users
      where id = ${session.getOrThrow("userId")}
-  `).first();
+  `.first();
 
   if (!user) {
     session.logout();

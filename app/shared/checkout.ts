@@ -1,4 +1,4 @@
-import { getAppUrl, sql, tx } from "@elements/app";
+import { getAppUrl, db } from "@elements/app";
 import { stripe, testCheckout } from "#app/shared/stripe";
 import { ensureWebhook } from "#app/shared/stripe-webhook";
 import { Invoice, invoiceLines, payUrl } from "#app/shared/services/invoices";
@@ -52,7 +52,7 @@ export async function fulfillCheckout(sessionId: string): Promise<string | null>
     return null;
   }
 
-  let invoice = sql<{ token: string }>(`select token from invoices where id = ${invoiceId}`).first();
+  let invoice = db.query<{ token: string }>`select token from invoices where id = ${invoiceId}`.first();
 
   if (!invoice) {
     return null;
@@ -67,18 +67,18 @@ export async function fulfillCheckout(sessionId: string): Promise<string | null>
 
 /** The one place a payment is recorded, from Stripe or the test checkout. */
 export function recordPayment(sessionId: string, invoiceId: string, amountTotal: number, currency: string) {
-  tx(() => {
-    sql(`
+  db.tx(() => {
+    db.query`
       insert into payments (stripeSessionId, invoiceId, amountTotal, currency)
            values (${sessionId}, ${invoiceId}, ${amountTotal}, ${currency})
       on conflict (stripeSessionId) do nothing
-    `);
+    `;
 
-    sql(`
+    db.query`
       update invoices
          set status = 'paid', paidAt = now()
        where id = ${invoiceId}
          and status = 'sent'
-    `);
+    `;
   });
 }

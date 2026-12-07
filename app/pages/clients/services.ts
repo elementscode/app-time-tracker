@@ -1,4 +1,4 @@
-import { ValidationError, sql } from "@elements/app";
+import { ValidationError, db } from "@elements/app";
 import { requireAdmin } from "#app/shared/services/auth";
 
 export interface ClientProject {
@@ -33,7 +33,7 @@ export interface NewProject {
 }
 
 export function listClients(): ClientSummary[] {
-  return sql<ClientSummary>(`
+  return db.query<ClientSummary>`
       select c.id, c.name, c.contactName, c.email,
              coalesce((
                select json_agg(json_build_object(
@@ -50,7 +50,7 @@ export function listClients(): ClientSummary[] {
              ), '[]'::json) as projects
         from clients c
     order by c.name
-  `).all();
+  `.all();
 }
 
 /** "150", "$150", "150.50" to cents. */
@@ -79,7 +79,7 @@ export function addClient(form: NewClient): ClientSummary[] {
     throw new ValidationError("Enter the email invoices should go to.");
   }
 
-  sql(`insert into clients (name, contactName, email) values (${name}, ${form.contactName.trim()}, ${email})`);
+  db.query`insert into clients (name, contactName, email) values (${name}, ${form.contactName.trim()}, ${email})`;
 
   return listClients();
 }
@@ -97,10 +97,10 @@ export function addProject(form: NewProject): ClientSummary[] {
   let rateCents = parseRate(form.rate);
   let color = /^#[0-9a-f]{6}$/i.test(form.color) ? form.color : "#6b7280";
 
-  sql(`
+  db.query`
     insert into projects (clientId, name, rateCents, color)
          values (${form.clientId}, ${name}, ${rateCents}, ${color})
-  `);
+  `;
 
   return listClients();
 }
@@ -108,7 +108,7 @@ export function addProject(form: NewProject): ClientSummary[] {
 /** @rpc */
 export function setRate(projectId: string, rate: string): ClientSummary[] {
   requireAdmin();
-  sql(`update projects set rateCents = ${parseRate(rate)} where id = ${projectId}`);
+  db.query`update projects set rateCents = ${parseRate(rate)} where id = ${projectId}`;
 
   return listClients();
 }
@@ -116,7 +116,7 @@ export function setRate(projectId: string, rate: string): ClientSummary[] {
 /** @rpc */
 export function setArchived(projectId: string, archived: boolean): ClientSummary[] {
   requireAdmin();
-  sql(`update projects set archived = ${archived} where id = ${projectId}`);
+  db.query`update projects set archived = ${archived} where id = ${projectId}`;
 
   return listClients();
 }

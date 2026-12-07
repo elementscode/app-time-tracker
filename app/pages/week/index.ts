@@ -1,4 +1,4 @@
-import { Request, Response, ForbiddenError, sql } from "@elements/app";
+import { Request, Response, ForbiddenError, db } from "@elements/app";
 import { currentUser } from "#app/shared/services/auth";
 import { timeEntries } from "#app/shared/services/entries";
 import { isIsoDate, isoDate, weekStart } from "#app/shared/format";
@@ -14,7 +14,7 @@ export default function route(req: Request, res: Response) {
   }
 
   let people = me.role === "admin"
-    ? sql<Person>(`select id, name from users order by name`).all()
+    ? db.query<Person>`select id, name from users order by name`.all()
     : [{ id: me.id, name: me.name }];
 
   let person = people.find((p) => p.id === userId);

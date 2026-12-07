@@ -1,4 +1,4 @@
-import { ForbiddenError, LiveTable, NotFoundError, ValidationError, sql } from "@elements/app";
+import { ForbiddenError, LiveTable, NotFoundError, ValidationError, sql, db } from "@elements/app";
 import { currentUser } from "#app/shared/services/auth";
 import { isIsoDate } from "#app/shared/format";
 
@@ -30,7 +30,7 @@ export interface ProjectOption {
 /** A day, the longest single block of time one entry can hold. */
 export const MAX_ENTRY_SECONDS = 24 * 3600;
 
-const ENTRY_SELECT = sql.raw(`
+const ENTRY_SELECT = sql`
   select e.id,
          e.userId,
          e.projectId,
@@ -49,20 +49,20 @@ const ENTRY_SELECT = sql.raw(`
     join projects p on p.id = e.projectId
     join clients c on c.id = p.clientId
     join users u on u.id = e.userId
-`);
+`;
 
 export function entryRow(id: string): Entry {
-  return sql<Entry>(`${ENTRY_SELECT} where e.id = ${id}`).firstOrThrow("entry not found");
+  return db.query<Entry>`${ENTRY_SELECT} where e.id = ${id}`.firstOrThrow("entry not found");
 }
 
 export function projectOptions(): ProjectOption[] {
-  return sql<ProjectOption>(`
+  return db.query<ProjectOption>`
       select p.id, p.name, p.color, p.rateCents, c.name as clientName
         from projects p
         join clients c on c.id = p.clientId
        where not p.archived
     order by c.name, p.name
-  `).all();
+  `.all();
 }
 
 function checkProject(projectId: unknown) {
@@ -70,7 +70,7 @@ function checkProject(projectId: unknown) {
     throw new ValidationError("Pick a project.");
   }
 
-  let found = !sql(`select 1 from projects where id = ${projectId} and not archived`).empty();
+  let found = !db.query`select 1 from projects where id = ${projectId} and not archived`.empty();
 
   if (!found) {
     throw new ValidationError("That project is not open for time.");
@@ -85,9 +85,9 @@ function checkSeconds(seconds: unknown) {
 
 /** The row as stored, for the ownership and invoice checks. */
 function storedEntry(id: string) {
-  let row = sql<{ userId: string; seconds: number; startedAt: Date | null; invoiceId: string | null }>(`
+  let row = db.query<{ userId: string; seconds: number; startedAt: Date | null; invoiceId: string | null }>`
     select userId, seconds, startedAt, invoiceId from timeEntries where id = ${id}
-  `).first();
+  `.first();
 
   if (!row) {
     throw new NotFoundError("That entry no longer exists.");
@@ -114,10 +114,10 @@ function storedEntry(id: string) {
 export let timeEntries: LiveTable<Entry> = new LiveTable<Entry>({
   select: (partition) => {
     if (partition.userId) {
-      return sql<Entry>(`${ENTRY_SELECT} where e.userId = ${partition.userId}`);
+      return sql`${ENTRY_SELECT} where e.userId = ${partition.userId}`;
     }
 
-    return sql<Entry>(`${ENTRY_SELECT} where e.startedAt is not null`);
+    return sql`${ENTRY_SELECT} where e.startedAt is not null`;
   },
 
   insert: (item) => {
@@ -136,7 +136,7 @@ export let timeEntries: LiveTable<Entry> = new LiveTable<Entry>({
     let running = item.startedAt != null;
 
     if (running) {
-      let busy = !sql(`select 1 from timeEntries where userId = ${me.id} and startedAt is not null`).empty();
+      let busy = !db.query`select 1 from timeEntries where userId = ${me.id} and startedAt is not null`.empty();
 
       if (busy) {
         throw new ValidationError("Stop the running timer first.");
@@ -149,12 +149,12 @@ export let timeEntries: LiveTable<Entry> = new LiveTable<Entry>({
       }
     }
 
-    sql(`
+    db.query`
       insert into timeEntries (id, userId, projectId, workDate, seconds, startedAt, note, billable)
            values (${item.id}, ${me.id}, ${item.projectId}, ${item.workDate}::date,
-                   ${running ? 0 : item.seconds}, ${running ? sql.raw(`now()`) : null},
+                   ${running ? 0 : item.seconds}, ${running ? sql`now()` : null},
                    ${(item.note ?? "").trim()}, ${item.billable ?? true})
-    `);
+    `;
 
     return entryRow(item.id!);
   },
@@ -165,13 +165,13 @@ export let timeEntries: LiveTable<Entry> = new LiveTable<Entry>({
     // Stopping folds the elapsed time in on the server's clock, whatever the
     // browser computed for its optimistic row.
     if (stored.startedAt && !item.startedAt) {
-      sql(`
+      db.query`
         update timeEntries
            set seconds = least(${MAX_ENTRY_SECONDS}, seconds + extract(epoch from now() - startedAt)::int),
                startedAt = null,
                note = ${item.note.trim()}
          where id = ${item.id}
-      `);
+      `;
 
       return entryRow(item.id);
     }
@@ -186,7 +186,7 @@ export let timeEntries: LiveTable<Entry> = new LiveTable<Entry>({
       checkSeconds(item.seconds);
     }
 
-    sql(`
+    db.query`
       update timeEntries
          set projectId = ${item.projectId},
              workDate = ${item.workDate}::date,
@@ -194,13 +194,13 @@ export let timeEntries: LiveTable<Entry> = new LiveTable<Entry>({
              note = ${item.note.trim()},
              billable = ${item.billable}
        where id = ${item.id}
-    `);
+    `;
 
     return entryRow(item.id);
   },
 
   delete: (item) => {
     storedEntry(item.id);
-    sql(`delete from timeEntries where id = ${item.id}`);
+    db.query`delete from timeEntries where id = ${item.id}`;
   },
 });
