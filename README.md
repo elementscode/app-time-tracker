@@ -1,12 +1,10 @@
 ![Time tracking with billable invoices, built by Claude Code on Elements: the invoices page with outstanding, collected and draft totals, six invoices in draft, sent and paid, and the new invoice form.](https://elements.dev/demos/01a0f3c4-aa66-7b70-bf8c-26ee1b0689c3/poster?v=6858c4b5237e)
 
-# Time tracking with billable invoices, built by Claude Code on Elements
+# Build your own time tracker
 
-> Timesheaf is a full-stack app built with Claude Code on Elements.
+This repo is a finished time tracker, built by Claude Code on Elements. One command runs your own copy. Use the app as it is, or ask Claude Code for the changes you want.
 
-Live timers, a week view of hours per project, billable reports by client and person, and invoices clients pay by card.
-
-Use this demo as inspiration, or as the starting point for your own app. Your agent creates a new app with this one as the scaffold, and you prompt it to add whatever features you want. The [demo page](https://elements.dev/demos/01a0f3c4-aa66-7b70-bf8c-26ee1b0689c3) has the prompt that built this app.
+Live timers, a week view of hours per project, billable reports by client and person, and invoices clients pay by card. The [demo page](https://elements.dev/demos/01a0f3c4-aa66-7b70-bf8c-26ee1b0689c3) has the prompt that built this app. The source is MIT licensed.
 
 ## Run it on your machine
 
