@@ -91,10 +91,10 @@ function onArchive(state: State, project: ClientProject) {
                   <Input value={form.name} required />
                 </Field>
                 <Field label="Contact">
-                  <Input value={form.contactName} attrs={{ autocomplete: "off" }} />
+                  <Input value={form.contactName} autocomplete="off" />
                 </Field>
                 <Field label="Billing email" description="Invoices are emailed here.">
-                  <Input type="email" value={form.email} required attrs={{ autocapitalize: "none", spellcheck: "false" }} />
+                  <Input type="email" value={form.email} required autocapitalize="none" spellcheck="false" />
                 </Field>
                 <Button type="submit" variant="primary">Add client</Button>
               </form>
@@ -138,7 +138,7 @@ function onArchive(state: State, project: ClientProject) {
               <Input class="rate-input"
                      size="sm"
                      value={(project.rateCents / 100).toFixed(2)}
-                     attrs={{ inputmode: "decimal", "aria-label": `Hourly rate for ${project.name}` }}
+                     inputmode="decimal" aria-label={`Hourly rate for ${project.name}`}
                      onchange={(e) => onRate(state, project, e)} />
             </TableCell>
             <TableCell align="end">
@@ -153,8 +153,8 @@ function onArchive(state: State, project: ClientProject) {
     </Table>
 
     <form class="add-project" onsubmit={() => onAddProject(state, draft)}>
-      <Input class="is-name" size="sm" value={draft.name} placeholder="New project" required attrs={{ "aria-label": "Project name" }} />
-      <Input size="sm" value={draft.rate} placeholder="Rate $/h" required attrs={{ inputmode: "decimal", "aria-label": "Hourly rate" }} />
+      <Input class="is-name" size="sm" value={draft.name} placeholder="New project" required aria-label="Project name" />
+      <Input size="sm" value={draft.rate} placeholder="Rate $/h" required inputmode="decimal" aria-label="Hourly rate" />
       <input class="input is-sm" type="color" value={draft.color} aria-label="Color">
       <Button type="submit" size="sm" block>Add project</Button>
     </form>

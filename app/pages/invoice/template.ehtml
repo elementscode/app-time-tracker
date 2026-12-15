@@ -2,7 +2,7 @@ import "./style.css";
 import { LiveView, redirect } from "@elements/app";
 import { Alert } from "@elements/ui/alert";
 import { AlertDialog, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@elements/ui/alert-dialog";
-import { Button } from "@elements/ui/button";
+import { Button, ButtonLink } from "@elements/ui/button";
 import { Card, CardContent } from "@elements/ui/card";
 import { toast } from "@elements/ui/toast";
 import { AppShell } from "#app/shared/templates/app-shell";
@@ -113,7 +113,7 @@ async function onCopy(url: string) {
                 <Alert e:else variant="success" role="none" description="Paid in full by card." />
 
                 <div e:if={current(live, id)!.status !== "draft"} class="cluster is-sm">
-                  <Button href={`/pay/${current(live, id)!.token}`} size="sm" attrs={{ target: "_blank", rel: "noopener" }}>Open client view</Button>
+                  <ButtonLink href={`/pay/${current(live, id)!.token}`} size="sm" target="_blank" rel="noopener">Open client view</ButtonLink>
                   <Button variant="ghost" size="sm" onclick={() => onCopy(`${location.origin}/pay/${current(live, id)!.token}`)}>Copy link</Button>
                 </div>
               </CardContent>
