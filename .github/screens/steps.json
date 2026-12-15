@@ -1,18 +1,17 @@
 {
-  "base": "http://localhost:4153",
-  "out": "/Users/cmather/elements/projects/demos/_shots/time-tracker",
-  "debugPort": 9453,
+  "base": "http://localhost:4000",
+  "out": ".github/screens",
   "steps": [
     {
       "goto": "/signin"
     },
     {
       "type": "input[name=email]",
-      "text": "maya@timesheaf.test"
+      "text": "maya@example.com"
     },
     {
       "type": "input[name=password]",
-      "text": "timesheaf"
+      "text": "demo"
     },
     {
       "click": "button[type=submit]",

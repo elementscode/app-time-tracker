@@ -14,13 +14,13 @@ export interface DemoLogin {
 }
 
 /** The seeded accounts. The sign-in page lists the ones that exist. */
-export const DEMO_PASSWORD = "timesheaf";
+export const DEMO_PASSWORD = "demo";
 
 const DEMO_EMAILS = [
-  "maya@timesheaf.test",
-  "jonah@timesheaf.test",
-  "priya@timesheaf.test",
-  "theo@timesheaf.test",
+  "maya@example.com",
+  "jonah@example.com",
+  "priya@example.com",
+  "theo@example.com",
 ];
 
 export function demoLogins(): DemoLogin[] {

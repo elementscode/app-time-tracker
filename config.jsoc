@@ -44,7 +44,7 @@
   },
   email: {
     live: env<boolean>("EMAIL_LIVE", false),
-    from: "billing@time-tracker.test",
+    from: "billing@example.com",
     host: env("SMTP_HOST"),
     port: env<number>("SMTP_PORT", 587),
     user: env("SMTP_USER"),
@@ -66,6 +66,6 @@
   },
 
   agency: {
-    name: "Time Tracker Studio",
+    name: "Northgate Studio",
   },
 }

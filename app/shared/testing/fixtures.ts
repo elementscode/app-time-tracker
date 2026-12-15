@@ -13,7 +13,7 @@ export interface Fixture {
 export function agency(): Fixture {
   let user = (email: string, name: string, role: string) => db.query<{ id: string }>`
     insert into users (email, name, role, passwordHash)
-         values (${email}, ${name}, ${role}::userRole, crypt('timesheaf', genSalt('bf', 4)))
+         values (${email}, ${name}, ${role}::userRole, crypt('demo', genSalt('bf', 4)))
       returning id
   `.firstOrThrow().id;
 

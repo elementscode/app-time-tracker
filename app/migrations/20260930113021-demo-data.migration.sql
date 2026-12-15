@@ -2,10 +2,10 @@
 
 -- Every demo login shares one password; the sign-in page lists them.
 insert into users (email, name, role, passwordHash) values
-  ('maya@timesheaf.test',  'Maya Okafor',    'admin',  crypt('timesheaf', genSalt('bf', 12))),
-  ('jonah@timesheaf.test', 'Jonah Reyes',    'member', crypt('timesheaf', genSalt('bf', 12))),
-  ('priya@timesheaf.test', 'Priya Shah',     'member', crypt('timesheaf', genSalt('bf', 12))),
-  ('theo@timesheaf.test',  'Theo Lindqvist', 'member', crypt('timesheaf', genSalt('bf', 12)));
+  ('maya@example.com',  'Maya Okafor',    'admin',  crypt('demo', genSalt('bf', 12))),
+  ('jonah@example.com', 'Jonah Reyes',    'member', crypt('demo', genSalt('bf', 12))),
+  ('priya@example.com', 'Priya Shah',     'member', crypt('demo', genSalt('bf', 12))),
+  ('theo@example.com',  'Theo Lindqvist', 'member', crypt('demo', genSalt('bf', 12)));
 
 insert into clients (name, contactName, email) values
   ('Fernwood Coffee',      'Ada Park',     'ada@fernwood.test'),
@@ -31,17 +31,17 @@ select setseed(0.42);
 -- on and the chance, per day, that they log a block of time to each.
 with affinity (email, project, chance) as (
   values
-    ('maya@timesheaf.test',  'Rebrand',           0.55),
-    ('maya@timesheaf.test',  'Design system',     0.45),
-    ('jonah@timesheaf.test', 'Patient portal UI', 0.85),
-    ('jonah@timesheaf.test', 'Design system',     0.6),
-    ('jonah@timesheaf.test', 'Website refresh',   0.35),
-    ('priya@timesheaf.test', 'Rebrand',           0.8),
-    ('priya@timesheaf.test', 'Packaging',         0.6),
-    ('priya@timesheaf.test', 'Spring catalog',    0.4),
-    ('theo@timesheaf.test',  'Spring catalog',    0.8),
-    ('theo@timesheaf.test',  'Website refresh',   0.65),
-    ('theo@timesheaf.test',  'Patient portal UI', 0.3)
+    ('maya@example.com',  'Rebrand',           0.55),
+    ('maya@example.com',  'Design system',     0.45),
+    ('jonah@example.com', 'Patient portal UI', 0.85),
+    ('jonah@example.com', 'Design system',     0.6),
+    ('jonah@example.com', 'Website refresh',   0.35),
+    ('priya@example.com', 'Rebrand',           0.8),
+    ('priya@example.com', 'Packaging',         0.6),
+    ('priya@example.com', 'Spring catalog',    0.4),
+    ('theo@example.com',  'Spring catalog',    0.8),
+    ('theo@example.com',  'Website refresh',   0.65),
+    ('theo@example.com',  'Patient portal UI', 0.3)
 ),
 notes (project, list) as (
   values
@@ -83,8 +83,8 @@ insert into timeEntries (userId, projectId, workDate, seconds, note, billable, c
 insert into timeEntries (userId, projectId, workDate, startedAt, note)
      select u.id, p.id, current_date, now() - v.ago::interval, v.note
        from (values
-         ('jonah@timesheaf.test', 'Patient portal UI', '47 minutes', 'Settings screens'),
-         ('priya@timesheaf.test', 'Rebrand',           '12 minutes', 'Signage mockups')
+         ('jonah@example.com', 'Patient portal UI', '47 minutes', 'Settings screens'),
+         ('priya@example.com', 'Rebrand',           '12 minutes', 'Signage mockups')
        ) as v (email, project, ago, note)
        join users u on u.email = v.email
        join projects p on p.name = v.project;
