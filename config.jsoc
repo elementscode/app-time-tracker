@@ -35,7 +35,7 @@
     address: env("ADDRESS", "127.0.0.1"),
   },
   database: {
-    name: "timesheaf",
+    name: "time_tracker",
     host: env("DB_HOST", "127.0.0.1"),
     port: env("DB_PORT", 5433),
     user: env("DB_USER", "postgres"),
@@ -44,7 +44,7 @@
   },
   email: {
     live: env<boolean>("EMAIL_LIVE", false),
-    from: "billing@timesheaf.test",
+    from: "billing@time-tracker.test",
     host: env("SMTP_HOST"),
     port: env<number>("SMTP_PORT", 587),
     user: env("SMTP_USER"),
@@ -66,6 +66,6 @@
   },
 
   agency: {
-    name: "Timesheaf Studio",
+    name: "Time Tracker Studio",
   },
 }

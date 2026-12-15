@@ -76,7 +76,7 @@ async function onCopy(url: string) {
   private actions: Actions = { busy: false, error: "" },
 )>
   <head>
-    <title>Invoice · timesheaf</title>
+    <title>Invoice · Time Tracker</title>
     <meta name="description" content="Invoice detail.">
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>

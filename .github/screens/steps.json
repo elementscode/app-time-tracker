@@ -1,0 +1,61 @@
+{
+  "base": "http://localhost:4153",
+  "out": "/Users/cmather/elements/projects/demos/_shots/time-tracker",
+  "debugPort": 9453,
+  "steps": [
+    {
+      "goto": "/signin"
+    },
+    {
+      "type": "input[name=email]",
+      "text": "maya@timesheaf.test"
+    },
+    {
+      "type": "input[name=password]",
+      "text": "timesheaf"
+    },
+    {
+      "click": "button[type=submit]",
+      "settle": 2000
+    },
+    {
+      "goto": "/",
+      "settle": 2500
+    },
+    {
+      "shot": "track"
+    },
+    {
+      "goto": "/week",
+      "settle": 2500
+    },
+    {
+      "eval": "(()=>{const s=document.querySelector('select[aria-label=Person]');const o=[...s.options].find(o=>o.text.includes('Priya'));s.value=o.value;s.dispatchEvent(new Event('change',{bubbles:true}));return location.href})()",
+      "settle": 2500
+    },
+    {
+      "click": "a[aria-label='Previous week']",
+      "settle": 2500
+    },
+    {
+      "eval": "location.href + ' ' + document.querySelector('h1').innerText"
+    },
+    {
+      "shot": "week"
+    },
+    {
+      "goto": "/reports",
+      "settle": 2500
+    },
+    {
+      "shot": "reports"
+    },
+    {
+      "goto": "/invoices",
+      "settle": 2500
+    },
+    {
+      "shot": "invoices"
+    }
+  ]
+}

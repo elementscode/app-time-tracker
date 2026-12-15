@@ -158,7 +158,7 @@ function onTick(tick: { now: number }) {
   private pick: { userId: string } = { userId: person.id },
 ) oninit={() => setInterval(() => onTick(tick), 15000)}>
   <head>
-    <title>Week · timesheaf</title>
+    <title>Week · Time Tracker</title>
     <meta name="description" content="Hours per project per day.">
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>

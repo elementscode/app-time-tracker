@@ -97,7 +97,7 @@ export function initials(name: string): string {
 }
 
 export function invoiceNumber(n: number): string {
-  return `TS-${String(1000 + n)}`;
+  return `INV-${String(1000 + n)}`;
 }
 
 /**

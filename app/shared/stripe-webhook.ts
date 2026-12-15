@@ -4,7 +4,7 @@ import { stripe } from "#app/shared/stripe";
 
 const EVENTS = ["checkout.session.completed", "checkout.session.async_payment_succeeded"] as const;
 
-const DESCRIPTION = "Registered by timesheaf";
+const DESCRIPTION = "Registered by Time Tracker";
 
 let ensured = "";
 

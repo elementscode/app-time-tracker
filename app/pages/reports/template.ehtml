@@ -44,7 +44,7 @@ function share(row: ReportRow, total: ReportRow): number {
   private range: { from: string; to: string } = { from: report.from, to: report.to },
 )>
   <head>
-    <title>Reports · timesheaf</title>
+    <title>Reports · Time Tracker</title>
     <meta name="description" content="Hours and billable amounts by client, project and person.">
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>

@@ -65,7 +65,7 @@ function onArchive(state: State, project: ClientProject) {
   private form: NewClient = { name: "", contactName: "", email: "" },
 )>
   <head>
-    <title>Clients · timesheaf</title>
+    <title>Clients · Time Tracker</title>
     <meta name="description" content="Clients, projects and rates.">
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>

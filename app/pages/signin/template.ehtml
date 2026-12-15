@@ -44,7 +44,7 @@ function onPick(form: SigninForm, login: DemoLogin, password: string) {
   private form: SigninForm = { email: "", password: "", error: "", busy: false },
 )>
   <head>
-    <title>Sign in · timesheaf</title>
+    <title>Sign in · Time Tracker</title>
     <meta name="description" content="Time tracking and invoicing for the studio.">
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>

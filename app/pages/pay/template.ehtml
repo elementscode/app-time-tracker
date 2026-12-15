@@ -67,7 +67,7 @@ async function onPay(state: { busy: boolean; error: string }, token: string) {
           <InvoiceDoc {agency} invoice={live.at(0)!} {lines} />
         </div>
 
-        <p class="pay-foot">Sent by {agency} with timesheaf.</p>
+        <p class="pay-foot">Sent by {agency} with Time Tracker.</p>
       </main>
     </div>
   </body>

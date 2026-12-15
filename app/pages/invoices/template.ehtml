@@ -99,7 +99,7 @@ function clientChoices(clients: ClientUnbilled[]) {
   private draft: Draft = { ...defaults, lines: null, error: "", busy: false },
 )>
   <head>
-    <title>Invoices · timesheaf</title>
+    <title>Invoices · Time Tracker</title>
     <meta name="description" content="Draft, send and collect invoices.">
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>

@@ -1,0 +1,82 @@
+{
+  "app": "timesheaf",
+  "slug": "time-tracker",
+  "name": "Time Tracker",
+  "kind": "time tracker",
+  "lede": "An open source time tracker for a small agency, with live timers, a week view of hours per project, reports by client and person, and invoices that clients pay by card. You customize the time tracker with your AI agent as your agency's needs change.",
+  "features": [
+    {
+      "title": "Timers",
+      "text": "Pick a project and start the timer. Starting another timer stops the running one, and the team sees who is tracking which project."
+    },
+    {
+      "title": "Manual entries",
+      "text": "Add time by hand with a project, a date, a duration and a note, and mark the time billable or not."
+    },
+    {
+      "title": "Week view",
+      "text": "A chart and a table of hours per project for each day of a week. An admin can open the week of any teammate."
+    },
+    {
+      "title": "Reports",
+      "text": "Hours, billable hours and amounts by client, by person and by project for a date range."
+    },
+    {
+      "title": "Clients and projects",
+      "text": "Add clients and projects, set an hourly rate for each project, and archive a project that is finished."
+    },
+    {
+      "title": "Invoices",
+      "text": "Preview the unbilled time of a client, create a draft invoice, send it by email and see when the client has paid. The client pays by card from a link."
+    }
+  ],
+  "shots": [
+    {
+      "key": "track",
+      "label": "Track",
+      "text": "The timer, the form for adding time by hand, the recent entries of the signed-in person and the timers the team is running."
+    },
+    {
+      "key": "week",
+      "label": "Week",
+      "text": "One person's hours for a week as a chart and a table, with one row for each project."
+    },
+    {
+      "key": "reports",
+      "label": "Reports",
+      "text": "Hours and amounts for a date range, with totals by client, by person and by project."
+    },
+    {
+      "key": "invoices",
+      "label": "Invoices",
+      "text": "The invoices with their status, the totals outstanding and collected, and the form for a new invoice."
+    }
+  ],
+  "requests": [
+    "Add a weekly timesheet that each person submits and an admin approves before the time can be invoiced.",
+    "Add a monthly budget of hours to each project, and show a warning on the report when a project passes its budget.",
+    "Email me a summary of the unbilled time for each client every Friday afternoon."
+  ],
+  "parts": [
+    {
+      "title": "Live tables",
+      "text": "Time entries and invoices change on every open screen when one person changes them, such as the running timers on the Track screen."
+    },
+    {
+      "title": "Sign-in and sessions",
+      "text": "Admin and team accounts, with an email and password sign-in."
+    },
+    {
+      "title": "RPC functions",
+      "text": "The browser calls server functions directly, such as the function that previews the line items of an invoice before the invoice is created."
+    },
+    {
+      "title": "Email",
+      "text": "The invoice email that sends the client a link to view and pay the invoice."
+    },
+    {
+      "title": "Migrations",
+      "text": "SQL files define the tables and the sample data, and the build applies each file."
+    }
+  ]
+}

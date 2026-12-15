@@ -205,7 +205,7 @@ function onTick(tick: { now: number }) {
   private manual: ManualForm = { projectId: lastProjectId, workDate: isoDate(new Date()), duration: "", note: "", billable: true, error: "" },
 ) oninit={() => setInterval(() => onTick(tick), 1000)}>
   <head>
-    <title>Track · timesheaf</title>
+    <title>Track · Time Tracker</title>
     <meta name="description" content="Track time against client projects.">
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>
