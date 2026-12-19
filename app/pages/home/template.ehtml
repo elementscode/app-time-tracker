@@ -4,7 +4,7 @@ import { Alert } from "@elements/ui/alert";
 import { AlertDialog, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@elements/ui/alert-dialog";
 import { Avatar } from "@elements/ui/avatar";
 import { Badge } from "@elements/ui/badge";
-import { Button } from "@elements/ui/button";
+import { Button, ButtonLink } from "@elements/ui/button";
 import { Card, CardContent, CardFooter } from "@elements/ui/card";
 import { Checkbox } from "@elements/ui/checkbox";
 import { DatePicker } from "@elements/ui/date-picker";
@@ -227,7 +227,7 @@ function onTick(tick: { now: number }) {
                 </Field>
 
                 <Field label="Hours" reserveError={false}>
-                  <Input value={manual.duration} placeholder="1:30" required attrs={{ inputmode: "decimal" }} />
+                  <Input value={manual.duration} placeholder="1:30" required inputmode="decimal" />
                 </Field>
 
                 <Field label="Note" class="is-note" reserveError={false}>
@@ -294,7 +294,7 @@ function onTick(tick: { now: number }) {
               </dl>
             </CardContent>
             <CardFooter>
-              <Button href="/week" size="sm">Open week view</Button>
+              <ButtonLink href="/week" size="sm">Open week view</ButtonLink>
             </CardFooter>
           </Card>
         </aside>
@@ -310,7 +310,7 @@ function onTick(tick: { now: number }) {
   timer: TimerForm,
   now: number,
 )>
-  <Card class={["timer-card", runningEntry(own) && "is-running"].filter(Boolean).join(" ")} attrs={{ role: "region", "aria-label": "Timer" }}>
+  <Card class={["timer-card", runningEntry(own) && "is-running"].filter(Boolean).join(" ")} role="region" aria-label="Timer">
     <CardContent class="stack">
       <div class="timer-row">
         <div class="timer-clock" aria-live="off">{runningEntry(own) ? clock(elapsed(runningEntry(own)!, now)) : "0:00:00"}</div>
@@ -321,12 +321,12 @@ function onTick(tick: { now: number }) {
             <span class="truncate">{runningEntry(own)!.projectName} <small>· {runningEntry(own)!.clientName}</small></span>
           </div>
           <Button variant="danger" onclick={() => onStop(own, timer, runningEntry(own)!)}>Stop</Button>
-          <Input value={runningEntry(own)!.note} placeholder="What are you working on?" attrs={{ "aria-label": "Note" }} />
+          <Input value={runningEntry(own)!.note} placeholder="What are you working on?" aria-label="Note" />
         </div>
 
         <form e:else class="timer-form" onsubmit={() => onStart(own, me, projects, timer, timer.projectId, timer.note)}>
-          <NativeSelect value={timer.projectId} options={projectChoices(projects)} block attrs={{ "aria-label": "Project" }} />
-          <Input value={timer.note} placeholder="What are you working on?" attrs={{ "aria-label": "Note" }} />
+          <NativeSelect value={timer.projectId} options={projectChoices(projects)} block aria-label="Project" />
+          <Input value={timer.note} placeholder="What are you working on?" aria-label="Note" />
           <Button type="submit" variant="primary">Start timer</Button>
         </form>
       </div>
@@ -369,12 +369,12 @@ function onTick(tick: { now: number }) {
       <Button e:if={!entry.startedAt}
               icon
               label={`Start a timer on ${entry.projectName}`}
-              attrs={{ title: "Start a timer on this" }}
+              title="Start a timer on this"
               onclick={() => onStart(own, me, projects, timer, entry.projectId, entry.note)}>
         <Icon name="play" />
       </Button>
       <AlertDialog e:if={!entry.invoiceId && !entry.startedAt} title={`Delete ${duration(entry.seconds)} on ${entry.projectName}?`} size="sm">
-        <Button slot="trigger" icon label={`Delete entry on ${entry.projectName}`} attrs={{ title: "Delete" }}>
+        <Button slot="trigger" icon label={`Delete entry on ${entry.projectName}`} title="Delete">
           <Icon name="trash" />
         </Button>
         <AlertDialogFooter>
@@ -393,7 +393,7 @@ function onTick(tick: { now: number }) {
 
       <ul class="team-list">
         <li e:for={entry of team.filter((e) => e.startedAt != null)} class="team-row">
-          <Avatar fallback={initials(entry.userName)} size="sm" attrs={{ title: entry.userName }} />
+          <Avatar fallback={initials(entry.userName)} size="sm" title={entry.userName} />
           <div class="entry-what truncate">
             <strong>{entry.userId === me.id ? "You" : entry.userName}</strong>
             <div class="entry-note truncate">

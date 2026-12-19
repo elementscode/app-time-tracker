@@ -6,7 +6,7 @@ import { Badge } from "@elements/ui/badge";
 import { Button } from "@elements/ui/button";
 import { Field } from "@elements/ui/field";
 import { Input } from "@elements/ui/input";
-import { Item, ItemGroup, ItemMedia } from "@elements/ui/item";
+import { ItemButton, ItemGroup, ItemMedia } from "@elements/ui/item";
 import { Brand } from "#app/shared/templates/brand";
 import { DemoLogin, signin } from "#app/shared/services/auth";
 import { initials } from "#app/shared/format";
@@ -80,7 +80,7 @@ function onPick(form: SigninForm, login: DemoLogin, password: string) {
                      value={form.email}
                      placeholder="you@studio.com"
                      required
-                     attrs={{ id: "email", autocomplete: "email", autocapitalize: "none", spellcheck: "false" }} />
+                     id="email" autocomplete="email" autocapitalize="none" spellcheck="false" />
             </Field>
 
             <Field label="Password">
@@ -88,7 +88,7 @@ function onPick(form: SigninForm, login: DemoLogin, password: string) {
                      name="password"
                      value={form.password}
                      required
-                     attrs={{ id: "password", autocomplete: "current-password" }} />
+                     id="password" autocomplete="current-password" />
             </Field>
 
             <Button type="submit" variant="primary" block loading={form.busy}>Sign in</Button>
@@ -98,7 +98,7 @@ function onPick(form: SigninForm, login: DemoLogin, password: string) {
             <p class="eyebrow">Demo accounts · password <code>{demoPassword}</code></p>
 
             <ItemGroup label="Demo accounts" gap>
-              <Item e:for={login of logins}
+              <ItemButton e:for={login of logins}
                     variant="outline"
                     size="sm"
                     title={login.name}
@@ -107,7 +107,7 @@ function onPick(form: SigninForm, login: DemoLogin, password: string) {
                     onclick={() => onPick(form, login, demoPassword)}>
                 <ItemMedia slot="media" variant="avatar"><Avatar fallback={initials(login.name)} /></ItemMedia>
                 <Badge variant={login.role === "admin" ? "accent" : "secondary"}>{login.role === "admin" ? "Admin" : "Team"}</Badge>
-              </Item>
+              </ItemButton>
             </ItemGroup>
           </section>
         </div>

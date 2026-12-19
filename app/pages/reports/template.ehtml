@@ -1,6 +1,6 @@
 import "./style.css";
 import { redirect } from "@elements/app";
-import { Button } from "@elements/ui/button";
+import { Button, ButtonLink } from "@elements/ui/button";
 import { Card } from "@elements/ui/card";
 import { DateRangePicker } from "@elements/ui/date-range-picker";
 import { Table, TableHead, TableCell } from "@elements/ui/table";
@@ -59,10 +59,10 @@ function share(row: ReportRow, total: ReportRow): number {
 
           <div class="stack is-sm">
             <nav class="range-presets cluster" aria-label="Date presets">
-              <Button e:for={p of presets(today)}
+              <ButtonLink e:for={p of presets(today)}
                       href={`/reports?from=${p.from}&to=${p.to}`}
                       size="sm"
-                      variant={p.from === report.from && p.to === report.to ? "primary" : "ghost"}>{p.label}</Button>
+                      variant={p.from === report.from && p.to === report.to ? "primary" : "ghost"}>{p.label}</ButtonLink>
             </nav>
 
             <form class="range-form" onsubmit={() => onRange(range)}>

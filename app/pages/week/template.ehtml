@@ -2,7 +2,7 @@ import "./style.css";
 import { LiveView, redirect } from "@elements/app";
 import { BarChart } from "@elements/ui/chart-bar";
 import type { ChartConfig } from "@elements/ui/chart";
-import { Button } from "@elements/ui/button";
+import { ButtonLink } from "@elements/ui/button";
 import { ButtonGroup } from "@elements/ui/button-group";
 import { Card } from "@elements/ui/card";
 import { Empty } from "@elements/ui/empty";
@@ -175,13 +175,13 @@ function onTick(tick: { now: number }) {
             <NativeSelect e:if={me.role === "admin"}
                           value={pick.userId}
                           options={people.map((p) => ({ value: p.id, label: p.name }))}
-                          attrs={{ "aria-label": "Person" }}
+                          aria-label="Person"
                           onchange={(e) => onPerson(start, (e.target as HTMLSelectElement).value)} />
 
             <ButtonGroup label="Week">
-              <Button href={weekUrl(addDays(start, -7), person, me)} icon label="Previous week"><Icon name="arrow-left" /></Button>
-              <Button href={weekUrl(addDays(today, 0), person, me)}>This week</Button>
-              <Button href={weekUrl(addDays(start, 7), person, me)} icon label="Next week"><Icon name="arrow-right" /></Button>
+              <ButtonLink href={weekUrl(addDays(start, -7), person, me)} icon label="Previous week"><Icon name="arrow-left" /></ButtonLink>
+              <ButtonLink href={weekUrl(addDays(today, 0), person, me)}>This week</ButtonLink>
+              <ButtonLink href={weekUrl(addDays(start, 7), person, me)} icon label="Next week"><Icon name="arrow-right" /></ButtonLink>
             </ButtonGroup>
           </div>
         </div>
